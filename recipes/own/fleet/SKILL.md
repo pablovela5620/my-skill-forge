@@ -1,6 +1,6 @@
 ---
 name: fleet
-description: Fleet operations — use when a task discovers or reaches another machine, installs, updates, or removes a user-level tool or skill, converges a machine, places large data on the NAS, runs or exposes a long-running service, or changes Paseo daemon, MCP, or agent-fleet configuration.
+description: Fleet operations — use when a task discovers or reaches another machine, installs, updates, or removes a user-level tool or skill, converges a machine, mounts a NAS share or places large data on it, runs or exposes a long-running service, or changes Paseo daemon, MCP, or agent-fleet configuration.
 ---
 
 # Fleet Operations
@@ -57,9 +57,10 @@ Active project data works on the SSD tier, `/mnt/nas/ssd-8tb`. The HDD shares
 hold the stable copy, and Pablo decides what moves there. The SSD is one disk
 with no backup, so report any costly result that exists only on it.
 
-Read `~/agent-fleet/docs/nas-best-practices.md` before you place large data,
-copy to or from the NAS, remove NAS data, or serve a catalog from it. It is the
-source of truth for layout, capacity limits, transfers, and catalogs.
+Read `~/agent-fleet/docs/nas-best-practices.md` before you mount a share,
+place large data, copy to or from the NAS, remove NAS data, or serve a catalog
+from it. It is the source of truth for mounts, layout, capacity limits,
+transfers, and catalogs.
 
 ## Running a service
 
