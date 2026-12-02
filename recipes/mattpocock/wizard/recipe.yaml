@@ -1,0 +1,39 @@
+context:
+  skill: wizard
+  upstream_path: skills/engineering/wizard
+package:
+  name: agent-skill-${{ skill }}
+  version: "0.0.1"
+source:
+  git: https://github.com/mattpocock/skills
+  rev: 49dd158d1076134a641b33efb035946536778336
+build:
+  number: 0
+  noarch: generic
+  script:
+    - mkdir -p $PREFIX/share/agent-skills/${{ skill }}
+    - cp -R ${{ upstream_path }}/* $PREFIX/share/agent-skills/${{ skill }}
+tests:
+  - package_contents:
+      files:
+        - share/agent-skills/${{ skill }}/SKILL.md
+        - share/agent-skills/${{ skill }}/agents/openai.yaml
+        - share/agent-skills/${{ skill }}/template.sh
+      strict: true
+  - script:
+      - agentskills read-properties $CONDA_PREFIX/share/agent-skills/${{ skill }} > /dev/null
+    requirements:
+      run:
+        - skills-ref
+about:
+  summary: Agent skill that writes interactive bash wizards for steps only a human can do
+  description: |
+    Engineering skill for manual procedures an agent cannot perform itself:
+    - Scopes the steps and the values each one captures (credentials, dashboard settings, CI secrets)
+    - Writes a bash wizard from a shared template: one stage per step, URL opening, hidden secret entry, .env and gh secret writes, confirmation gates
+    - Verifies the script statically and hands it to the human to run
+  homepage: https://github.com/mattpocock/skills/tree/main/skills/engineering/wizard
+  repository: https://github.com/mattpocock/skills
+  documentation: https://github.com/mattpocock/skills/tree/main/skills/engineering/wizard
+  license: MIT
+  license_file: LICENSE
