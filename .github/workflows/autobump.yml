@@ -63,6 +63,8 @@ jobs:
             strategy: git-main
           - skill: gh-cli
             strategy: git-main
+          - skill: gh-stack
+            strategy: github-latest-release
           - skill: grilling
             strategy: git-main
           - skill: wizard

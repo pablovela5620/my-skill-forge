@@ -1,0 +1,45 @@
+context:
+  version: "0.3.0"
+  skill: gh-stack
+  upstream_path: skills/gh-stack
+
+package:
+  name: agent-skill-${{ skill }}
+  version: ${{ version }}
+
+source:
+  url: https://github.com/github/gh-stack/archive/refs/tags/v${{ version }}.tar.gz
+  sha256: 4a1ca47c2cc03d14ae146696203f07a10048c9e94ea0296806b35bd218b2c1b0
+
+build:
+  number: 0
+  noarch: generic
+  script:
+    - mkdir -p $PREFIX/share/agent-skills/${{ skill }}
+    - cp -R ${{ upstream_path }}/* $PREFIX/share/agent-skills/${{ skill }}/
+
+tests:
+  - package_contents:
+      files:
+        - share/agent-skills/${{ skill }}/SKILL.md
+        - share/agent-skills/${{ skill }}/references/commands.md
+        - share/agent-skills/${{ skill }}/references/stack-design.md
+        - share/agent-skills/${{ skill }}/references/troubleshooting.md
+      strict: true
+  - script:
+      - agentskills read-properties $CONDA_PREFIX/share/agent-skills/${{ skill }} > /dev/null
+    requirements:
+      run:
+        - skills-ref
+
+about:
+  summary: Official GitHub skill for stacked pull requests with the gh-stack CLI extension
+  description: |
+    Agent skill from the gh-stack repository for stacked branches and pull requests:
+    create, view, edit, push, submit, sync, rebase, merge, and check out stacks with `gh stack`.
+    The gh-stack extension itself installs with `gh extension install github/gh-stack`.
+  homepage: https://github.com/github/gh-stack/tree/main/skills/gh-stack
+  repository: https://github.com/github/gh-stack
+  documentation: https://github.com/github/gh-stack/tree/main/skills/gh-stack
+  license: MIT
+  license_file: LICENSE
