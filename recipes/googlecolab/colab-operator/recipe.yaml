@@ -1,0 +1,40 @@
+context:
+  skill: colab-operator
+  upstream_path: skills/colab-operator
+
+package:
+  name: agent-skill-${{ skill }}
+  version: "0.8.0"
+
+source:
+  git: https://github.com/googlecolab/google-colab-cli
+  # Tag v0.8.0, the same release as the ai-demos google-colab-cli package.
+  rev: 6045e34cd9b50319ab92e38e200ceaf411d8b96c
+  patches:
+    - fleet-integration.patch
+
+build:
+  number: 0
+  noarch: generic
+  script:
+    - mkdir -p $PREFIX/share/agent-skills/${{ skill }}
+    - cp -R ${{ upstream_path }}/* $PREFIX/share/agent-skills/${{ skill }}/
+
+tests:
+  - package_contents:
+      files:
+        - share/agent-skills/${{ skill }}/SKILL.md
+      strict: true
+  - script:
+      - agentskills read-properties $CONDA_PREFIX/share/agent-skills/${{ skill }} > /dev/null
+      - grep -q -- "--auth=adc" $CONDA_PREFIX/share/agent-skills/${{ skill }}/SKILL.md
+    requirements:
+      run:
+        - skills-ref
+
+about:
+  summary: Google's official skill for the Colab CLI (GPU/TPU runtimes from the terminal), with the fleet's ADC sign-in
+  homepage: https://github.com/googlecolab/google-colab-cli/tree/main/skills/colab-operator
+  repository: https://github.com/googlecolab/google-colab-cli
+  license: Apache-2.0
+  license_file: LICENSE
