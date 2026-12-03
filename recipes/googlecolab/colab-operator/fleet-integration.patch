@@ -1,25 +1,34 @@
 diff --git a/skills/colab-operator/SKILL.md b/skills/colab-operator/SKILL.md
-index fe41419..a4b1011 100644
+index fe41419..b76ffdd 100644
 --- a/skills/colab-operator/SKILL.md
 +++ b/skills/colab-operator/SKILL.md
-@@ -9,8 +9,18 @@ Operate Google Colab environments via the `colab` CLI: provision GPU/TPU session
+@@ -9,8 +9,27 @@ Operate Google Colab environments via the `colab` CLI: provision GPU/TPU session
  
  ## Installation
  
 -If the user does not already have the `colab` tool installed, it can be acquired
 -by running `uv tool install google-colab-cli` or `pip install google-colab-cli`.
-+On this fleet, `colab` and `gcloud` are already installed on every machine by
-+the fleet manifest. Do not install them with `uv`, `pip` or `pixi global`.
++On this fleet, `colab` is already installed on every machine by the fleet
++manifest. Do not install it with `uv`, `pip` or `pixi global`.
 +
 +## Fleet sign-in (read before any command)
 +
-+Every machine signs in with Application Default Credentials (ADC), so the
-+`colab` login works without a desktop keyring. Put `--auth=adc` before the
-+subcommand on **every** call, for example `colab --auth=adc run --gpu T4 job.py`.
-+Without it, `colab` starts its interactive OAuth flow, which an agent cannot
-+finish. If `colab --auth=adc sessions` fails with 401 or "default credentials",
-+this machine is not signed in yet: stop and ask the human to run the fleet's
-+Colab sign-in wizard. Never run `gcloud auth ...` yourself.
++Colab on this fleet uses Pablo's **personal** Google account only. Its login is
++a separate file, `$HOME/.config/colab-cli/adc.json`, kept apart from `gcloud`,
++which holds his **work** account. Run every `colab` command with that file and
++with `--auth=adc` before the subcommand:
++
++```bash
++GOOGLE_APPLICATION_CREDENTIALS=$HOME/.config/colab-cli/adc.json colab --auth=adc run --gpu T4 job.py
++```
++
++- Never run `gcloud auth ...` or change the `gcloud` login: it belongs to work.
++  This replaces the setup steps in the Authentication section below.
++- Without `--auth=adc`, `colab` starts an interactive sign-in that an agent
++  cannot finish.
++- If the file is missing, or `colab --auth=adc sessions` fails with 401 or
++  "default credentials", the machine is not signed in. Stop and ask the human
++  to run the fleet's Colab sign-in wizard.
  
  ## When to activate
  - Creating or managing TPU/GPU sessions.

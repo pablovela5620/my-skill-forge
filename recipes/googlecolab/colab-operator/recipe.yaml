@@ -14,7 +14,7 @@ source:
     - fleet-integration.patch
 
 build:
-  number: 0
+  number: 1
   noarch: generic
   script:
     - mkdir -p $PREFIX/share/agent-skills/${{ skill }}
@@ -27,7 +27,7 @@ tests:
       strict: true
   - script:
       - agentskills read-properties $CONDA_PREFIX/share/agent-skills/${{ skill }} > /dev/null
-      - grep -q -- "--auth=adc" $CONDA_PREFIX/share/agent-skills/${{ skill }}/SKILL.md
+      - grep -q -- "colab-cli/adc.json" $CONDA_PREFIX/share/agent-skills/${{ skill }}/SKILL.md
     requirements:
       run:
         - skills-ref
