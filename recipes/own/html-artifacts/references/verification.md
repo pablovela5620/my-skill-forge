@@ -20,7 +20,8 @@ node <skill-dir>/scripts/check-artifact.mjs page.html|https://… [--out DIR] \
 4. Runs the steps file, if any.
 5. Measures after every screenshot: horizontal overflow (with the widest elements), broken images or videos, visible
    buttons, summaries, inputs and selects under 44 x 44 px, and links or controls covered by a fixed, sticky or
-   absolute layer of another element (a close button, a toolbar, a viewer overlay).
+   absolute layer of another element (a close button, a toolbar, a viewer overlay). While a modal `<dialog>` (the
+   lightbox) is open, it checks only the controls inside it.
 6. Under reduced motion, revisits each scene and counts infinite animations still running.
 7. Lists requests that leave the page's origin (allowed only for an agreed embed).
 

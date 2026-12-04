@@ -1,0 +1,32 @@
+/* Click-to-enlarge (assets/lightbox.js). Paste after rerun.css. */
+.rr-zoom { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit;
+  font: inherit; text-align: inherit; cursor: zoom-in; }
+.rr-zoomable { position: relative; cursor: zoom-in; }
+.rr-zoom > img { display: block; width: 100%; height: auto; }
+.rr-zoom-i { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 32px; height: 32px;
+  border-radius: var(--rr-r-panel); background: rgb(0 0 0 / .7); color: var(--rr-fg); opacity: 0; pointer-events: none; }
+.rr-zoom:hover .rr-zoom-i, .rr-zoom:focus-visible .rr-zoom-i,
+.rr-zoomable:hover > .rr-zoom-i, .rr-zoomable:focus-visible > .rr-zoom-i { opacity: 1; }
+@media (hover: none) { .rr-zoom-i { opacity: .85; } }   /* touch: no hover, so the icon always shows */
+
+.rr-lb { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 56px 12px 16px;
+  border: 0; background: rgb(0 0 0 / .94); color: var(--rr-text); }
+.rr-lb::backdrop { background: rgb(0 0 0 / .6); }
+.rr-lb-fig { margin: 0 auto; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 1600px; }
+.rr-lb-media { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+.rr-lb-media > img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.rr-lb-media > :not(img) { width: min(100%, 1400px); max-height: 100%; overflow: auto; }
+.rr-lb-cap { max-width: 80ch; font-size: 14px; color: var(--rr-subtle); text-align: center; }
+.rr-lb button { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 1px solid var(--rr-border-strong); border-radius: var(--rr-r-panel); background: var(--rr-panel); color: var(--rr-fg); cursor: pointer; }
+.rr-lb-x { top: 8px; right: 8px; }
+.rr-lb-prev, .rr-lb-next { top: 50%; transform: translateY(-50%); }
+.rr-lb-prev { left: 8px; } .rr-lb-next { right: 8px; }
+.rr-lb.one .rr-lb-prev, .rr-lb.one .rr-lb-next { display: none; }
+.rr-lb-n { position: absolute; top: 18px; left: 16px; margin: 0; font: 500 12px var(--rr-mono); color: var(--rr-dim); }
+@media (max-width: 600px) { .rr-lb-prev, .rr-lb-next { top: auto; bottom: 8px; transform: none; } .rr-lb { padding-bottom: 64px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .rr-lb[open] { animation: rr-lb-in .2s ease-out; }
+  .rr-zoom-i { transition: opacity .15s; }
+}
+@keyframes rr-lb-in { from { opacity: 0; } }
