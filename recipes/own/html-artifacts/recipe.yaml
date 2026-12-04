@@ -51,6 +51,8 @@ tests:
         - share/agent-skills/${{ skill }}/assets/rerun.css
         - share/agent-skills/${{ skill }}/assets/motion.css
         - share/agent-skills/${{ skill }}/assets/motion.js
+        - share/agent-skills/${{ skill }}/assets/lightbox.css
+        - share/agent-skills/${{ skill }}/assets/lightbox.js
         - share/agent-skills/${{ skill }}/assets/rerun_figure.py
         - share/agent-skills/${{ skill }}/assets/progress/progress_state.py
         - share/agent-skills/${{ skill }}/assets/progress/progress_page.py

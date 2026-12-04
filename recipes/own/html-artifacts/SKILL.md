@@ -18,13 +18,14 @@ A page the user opens, refreshes while you work, and decides from. Three leading
   small build script. A page may reuse another published page's media by same-origin path, read-only, to avoid a
   large copy; name the source page in a comment, since the link breaks if that page moves.
 - **Self-contained.** The page ships everything it shows: system fonts, inline SVG, local media. The one outside load is
-  the shared Rerun viewer and `embed.js` on the NAS, for an embedded recording.
+  the shared Rerun viewer and `embed.js` on the NAS, for an embedded recording. A public page is the exception: its
+  viewer and recordings load from Hugging Face, as `~/agent-fleet/docs/public-pages.md` says.
 - **Rerun recordings.** For a recording on the page, follow the `rerun-viewer-validation` skill: it decides still,
   video or viewer, the size budget per connection, slicing, versions and the embed.
-- **Standard: animated figure + real Rerun view.** An explainer, pipeline, architecture, profile or results page
-  pairs each animated drawn figure with real Rerun views (captures, videos, an opt-in live viewer), as
-  [references/animated-diagrams.md](references/animated-diagrams.md) describes, with
-  [assets/motion.css](assets/motion.css) and [assets/motion.js](assets/motion.js).
+- **Figure + real view.** An explainer, pipeline, architecture or results page follows the *figure + real view*
+  standard: read [references/animated-diagrams.md](references/animated-diagrams.md) before step 3.
+- **Click to enlarge.** Every still, chart image and card on a page opens full screen on click: paste
+  [assets/lightbox.css](assets/lightbox.css) and [assets/lightbox.js](assets/lightbox.js).
 - **Real.** Every number, link, control and picture is real and specific. A picture comes from a Rerun capture, a
   measured run, or a figure drawn from real numbers.
 - **Private data.** A page about a private or restricted dataset shows counts, metadata, and public or labelled
@@ -80,8 +81,6 @@ least every 15 minutes while you work, so a refresh always shows progress; run t
 (nas-publishing.md) each time. Update the badge's "updated" time and its "now" line.
 
 - Figures and charts: [assets/rerun_figure.py](assets/rerun_figure.py) (docs figures, kit boards, `chart_html()`).
-  Animate them and place the real Rerun view beside them with
-  [references/animated-diagrams.md](references/animated-diagrams.md).
 - Each caption's visible line says how to read the picture: what the colours, axes, panels or formula mean. Fold
   only the method and provenance (where the picture came from, flags, run IDs).
 - Icons label words, from the bundled Tabler set in `<skill-dir>/assets/tabler-outline/` (grep `INDEX.tsv`), with the
@@ -95,7 +94,8 @@ least every 15 minutes while you work, so a refresh always shows progress; run t
 - Every control works with keyboard and touch and shows its focus. Landmarks, logical headings and accessible names
   hold the structure.
 
-**Done when** every storyboard row is live and the page is within the visual-first prose budget.
+**Done when** every storyboard row is live, the page is within the visual-first prose budget, every data section has
+its drawn figure and its real Rerun view (*figure + real view*), and every picture opens in the lightbox.
 
 ### 4. Verify
 
@@ -104,8 +104,8 @@ only what the checker measures, and a page can pass and still be a wall of text.
 Chrome at the same sizes (nas-publishing.md). For a dense page, also try long and empty content and 125-200 % zoom.
 Details and pitfalls: [references/verification.md](references/verification.md).
 
-**Done when** the checker passes at all four sizes, you have read every screenshot, and every section leads with its
-picture.
+**Done when** the checker passes at all four sizes with 0 reduced-motion loops, you have read every screenshot
+(the animated figures in their final, built state), and every section leads with its picture.
 
 ### 5. Final publish
 

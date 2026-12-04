@@ -109,7 +109,8 @@ const RUN_CODE = `async page => {
       // A control covered by a fixed, sticky or absolute layer (a close button, a toolbar, a viewer overlay) cannot be used.
       const placed = el => { for (let p = el; p && p !== document.body; p = p.parentElement) { if (["fixed", "sticky", "absolute"].includes(getComputedStyle(p).position)) return p; } return null; };
       const covered = [...document.querySelectorAll("a[href], button, summary, input, select, [role=button]")].filter(e => {
-        const r = e.getBoundingClientRect();
+        const r = e.getBoundingClientRect(), modal = document.querySelector("dialog:modal");
+        if (modal && !modal.contains(e)) return false;   // the page behind an open modal dialog is inert on purpose
         if (!(r.width > 0 && r.height > 0) || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return false;
         const x = Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1), y = Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1);
         const top = document.elementFromPoint(x, y);

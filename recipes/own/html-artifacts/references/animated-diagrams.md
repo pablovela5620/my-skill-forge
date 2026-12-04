@@ -1,28 +1,31 @@
-# Animated diagrams beside real Rerun views
+# Figure + real view: animated diagrams beside real Rerun views
 
-The standard for every explainer, pipeline, architecture, profile and results page. Read it before step 3 of
-SKILL.md for those pages. Reference pages (open them at 1400 px and 390 px before you build one):
-`handtrack/training-architecture.html` (the main one), `handtrack/training-profile.html`,
-`handtrack/detnet-demo.html`, and the public SOG page `https://rerun-io.github.io/examples-monorepo/sog/`.
+*Figure + real view* is the standard for every explainer, pipeline, architecture and results page. Read this before
+step 3 of SKILL.md for those pages. Open the reference pages at 1400 px and 390 px before you build one:
+
+- https://artifacts.ilish-ruler.ts.net/handtrack/training-architecture.html (the main one)
+- https://artifacts.ilish-ruler.ts.net/handtrack/training-profile.html
+- https://artifacts.ilish-ruler.ts.net/handtrack/detnet-demo.html
+- https://rerun-io.github.io/examples-monorepo/sog/ (public; media tabs)
+- https://artifacts.ilish-ruler.ts.net/fleet/sample-animated-pipeline.html (small sample built from the assets)
 
 Shared code: [assets/motion.css](../assets/motion.css) (after `rerun.css`) and [assets/motion.js](../assets/motion.js)
 (inline at the end of `<body>`). Paste both into the page; the page stays one file.
 
-## The pair: a drawn figure and the real view
+## Figure + real view
 
-Each section about data shows two things side by side or one above the other:
+Each section about data shows two things, side by side or one above the other:
 
-1. **The drawn figure**, animated: the mechanism (the stages, the layers, the fetch, the shape of a tensor).
-2. **The real view**: a Rerun viewer capture, a video of the timeline, or the opt-in live viewer, from the real
-   `.rrd`. The `rerun-viewer-validation` skill decides still, video or viewer and the size budget.
+1. **The figure**: a drawn, animated picture of how it works (the stages, the layers, the fetch, a tensor's shape).
+2. **The real view**: real Rerun viewer pixels from the real `.rrd`, as a capture, a video of the timeline, or the
+   opt-in live viewer. The `rerun-viewer-validation` skill picks still, video or viewer and the size budget.
 
-The drawn figure says how it works; the real view proves it. A page about Rerun data with only drawn figures is not
-done. Never draw an imitation of the viewer (visual-first.md).
+The figure explains; the real view proves. A section about data is done when it has both.
 
 ## Page layout
 
 - **Top media first.** Under the title and a two-line lead, the result as real Rerun media: tabs
-  `[Video | Try it live]` when a recording exists, else one capture. No later section repeats what the top media shows.
+  `[Video | Try it live]` when a recording exists, else one capture. Each later section shows something new, beyond the top media.
 - **Feature sections** (`.feat`): the text column (`.fh`: `.kick` eyebrow, `h2`, at most three short lines, API or
   docs links) beside the figure column (`.fb`), 270 px + figure from 1024 px, stacked below.
 - **One "aha" line** (`.aha`) under a figure when there is one surprising fact: one or two sentences, real numbers.
@@ -30,9 +33,8 @@ done. Never draw an imitation of the viewer (visual-first.md).
 
 ## Motion rules
 
-- **Motion explains data flow.** Animate what happens to the data, in the order it happens: nodes appear in pipeline
-  order, then the edges draw from source to target, then the data moves along them. A section heading, a card or a
-  paragraph never animates.
+- **Animate only the data path:** nodes, edges and moving data, in the order the data goes. Nodes appear in pipeline
+  order, then edges draw from source to target, then data moves along them. Headings, cards and text stay still.
 - **One-shot build, then still.** A figure builds once, when it first scrolls into view (`.play`), in about 1-3 s,
   and ends in its final state. The final state is a complete, readable figure: screenshots and reduced motion show it.
 - **Loops only for steady flow** (packets on an edge, a queue that fills and drains). At most one or two looping
@@ -40,8 +42,8 @@ done. Never draw an imitation of the viewer (visual-first.md).
 - **JS cycles** (stepping through stills, highlighting rows) run a fixed number of rounds (two), then stop.
 - **Timing:** `--ease: cubic-bezier(.16,1,.3,1)`; 0.4-0.8 s per element; stagger 70-180 ms with an order variable
   (`style="--i:2"`) and `animation-delay: calc(var(--i) * 160ms)`; edges start after their nodes.
-- **Transforms and opacity only** (`transform`, `opacity`, `stroke-dashoffset`): no animated layout, filters or
-  shadows on big areas. Set `transform-box: fill-box` on scaled SVG parts.
+- **Animate only `transform`, `opacity` and `stroke-dashoffset`.** They are cheap for the browser. Set
+  `transform-box: fill-box` on scaled SVG parts.
 - **Reduced motion:** every animation lives inside `@media (prefers-reduced-motion: no-preference)`, so with
   `reduce` the page shows the final state; motion.js adds `.play` at once and starts no video. Looping packets are
   hidden.
@@ -68,8 +70,8 @@ done. Never draw an imitation of the viewer (visual-first.md).
 - Node: a rounded rect (`rx="8"`), `--rr-panel` fill, 1 px `--rr-border-strong` stroke, mono label, one line with a
   real number or shape (`[3, 480, 640]`, `11,231 segments`), a Tabler icon from icon-vocabulary.md. An icon inside an
   SVG sits in `<g fill="none" stroke="currentColor" stroke-width="1.5">`; without it the paths fill black.
-- Edges: 1.5 px `--rr-dim` lines with a small solid head; the active path in the accent.
-- Colour has one meaning per page (visual-first.md). The accent marks data that moves.
+- Edges: 1.5 px `--rr-dim` lines with a small solid head; moving data in `--rr-warn` yellow.
+- Colour has one meaning per page (visual-first.md).
 - A real Rerun thumbnail may sit inside a node (`<image>` or an HTML node): one view, shot on its own.
 
 ## Example: a three-stage pipeline
@@ -104,24 +106,37 @@ Markup (motion.js gives the ARIA tab behaviour, arrow keys, and `#live` deep lin
 </div>
 ```
 
-- Both tabs are one control: the same size, an icon and a two-line label (name, then what it is and its size).
-  Selected = accent fill; the other = accent outline.
+- Both tabs look like one control: the same size, an icon and a two-line label (name, then what it is and its size).
+  The selected tab is filled brand blue (`--rr-brand-blue`); the other has a brand-blue outline.
 - `video[data-autoplay]` plays muted, looped and inline while on screen and in the open tab; it pauses off screen and
   on a tab switch. With reduced motion or Save-Data it does not autoplay and loads nothing (`preload="none"`).
 - `#live` opens the live tab without loading the viewer. The viewer loads only on its own button (embed.js).
-- A viewer control (for example "Stop spinning / Spin") acts through the viewer (open another blueprint), never by
-  faking the picture.
-- Name the viewer that drew the picture: a custom visualizer by its name, not only "Rerun 0.44".
+- A viewer control (for example "Stop spinning / Spin") works through the viewer itself: it opens another blueprint.
+- Name the viewer that drew the picture: a custom visualizer by its own name (Pablo's custom splat visualizer), with the Rerun version after it.
+
+## Lightbox: every picture opens full screen
+
+Pablo: small pictures are "too hard to read" without it. Paste [assets/lightbox.css](../assets/lightbox.css) and
+[assets/lightbox.js](../assets/lightbox.js); the script wires itself.
+
+- **What opens:** every `<figure> <img>` (not one inside a link or an `.rr-embed`), and every element with `data-zoom`
+  (a card, an SVG chart, an animated `.viz`). `data-no-zoom` opts out.
+- **Full resolution:** put `data-full="<big file>"` on the `<img>`; it loads only when the lightbox opens.
+- **Behaviour:** a native `<dialog>`. Esc, a click outside, or the 44 px close button closes it; arrow keys, the 44 px
+  arrow buttons and a swipe step through the page's pictures; the figure's caption shows under the picture; focus
+  goes back to the picture that opened it. A zoom-in cursor and an expand icon show on hover and focus (always on
+  touch screens). No animation with reduced motion.
 
 ## Performance limits
 
 - At most about 30 animated elements per figure and 25 `@keyframes` per page; reuse the motion.css ones.
-- No `requestAnimationFrame` loop for what CSS can do; a JS loop pauses off screen and honours reduced motion.
+- Use CSS animations. A JS loop is for what CSS cannot do; it pauses off screen and stops under reduced motion.
 - Total page weight before any tap: within the poster and video budget of `rerun-viewer-validation`.
 
-## Verify
+## Checks beyond the checker
 
-- `check-artifact.mjs` counts infinite animations under reduced motion: the count must be 0.
-- Read a screenshot taken after the build (the final state) at each size, and one mid-build at 1400 px.
-- In GPU Chrome, check that the video plays, pauses off screen and on a tab switch, and that `#live` opens the live
-  tab with no viewer request until Load.
+- Read one screenshot mid-build at 1400 px: the half-built figure must make sense.
+- In GPU Chrome: the video plays, and pauses off screen and on a tab switch; `#live` opens the live tab with no
+  viewer request until Load.
+- Lightbox: a steps file that opens a picture at 390 px, steps with an arrow key, closes with Esc and checks that
+  focus is back on the picture. Read the screenshot of the open lightbox.

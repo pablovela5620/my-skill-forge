@@ -345,10 +345,7 @@ Flat. No shadows, no glass, no glow. Depth comes from panel greys (`panel`, `pan
 - **Table:** 1 px row rules, no zebra; mono uppercase header in `dim`; numbers right-aligned, tabular.
 - **Callout:** `panel` with a 2 px left rule in one data or status colour.
 - **Code block:** `panel`, 8 px, 1 px border, rerun.io token colours.
-- **Feature section** (`.feat`): a 270 px text column beside the figure from 1024 px, stacked below; an `.aha` callout
-  under the figure for the one surprising fact. **Media tabs** (`.rr-tablist`): `[Video | Try it live]`, one control
-  shape, selected = brand-blue fill, other = brand-blue outline. Both in `assets/motion.css`
-  ([animated-diagrams.md](animated-diagrams.md)).
+- **Feature sections, media tabs and the lightbox:** see [animated-diagrams.md](animated-diagrams.md).
 - **Work-in-progress badge** (`.rr-wip`, `data-wip`): a dashed `warn` pill at the very top of the page, in the normal
   flow (never fixed, so it covers nothing), visible without scrolling at every size: the Tabler `progress` glyph, the
   words "Work in progress", "updated <time>" (UTC, or the reader's zone when a script localises it), and optionally one

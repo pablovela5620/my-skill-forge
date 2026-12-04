@@ -45,7 +45,7 @@
 @media (prefers-reduced-motion: reduce) { .m-pulse { display: none; } }
 
 /* Media tabs: [Video | Try it live]. Both tabs are one control: same size, icon + two-line label.
-   Selected = accent fill, other = accent outline. Markup and script: references/animated-diagrams.md, motion.js. */
+   Selected = brand-blue fill, other = brand-blue outline. Markup and script: references/animated-diagrams.md, motion.js. */
 .rr-tablist { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
 .rr-tablist [role=tab] { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; min-width: 180px;
   padding: 6px 16px 6px 12px; border: 1px solid var(--rr-brand-blue); border-radius: var(--rr-r-panel);
