@@ -6,7 +6,7 @@ context:
 
 package:
   name: agent-skill-${{ skill }}
-  version: "0.0.6"
+  version: "0.0.7"
 
 source:
   - url: https://registry.npmjs.org/@tabler/icons/-/icons-${{ tabler_version }}.tgz
@@ -49,6 +49,8 @@ tests:
         - share/agent-skills/${{ skill }}/SKILL.md
         - share/agent-skills/${{ skill }}/references/*.md
         - share/agent-skills/${{ skill }}/assets/rerun.css
+        - share/agent-skills/${{ skill }}/assets/motion.css
+        - share/agent-skills/${{ skill }}/assets/motion.js
         - share/agent-skills/${{ skill }}/assets/rerun_figure.py
         - share/agent-skills/${{ skill }}/assets/progress/progress_state.py
         - share/agent-skills/${{ skill }}/assets/progress/progress_page.py

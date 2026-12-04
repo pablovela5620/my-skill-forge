@@ -21,6 +21,10 @@ A page the user opens, refreshes while you work, and decides from. Three leading
   the shared Rerun viewer and `embed.js` on the NAS, for an embedded recording.
 - **Rerun recordings.** For a recording on the page, follow the `rerun-viewer-validation` skill: it decides still,
   video or viewer, the size budget per connection, slicing, versions and the embed.
+- **Standard: animated figure + real Rerun view.** An explainer, pipeline, architecture, profile or results page
+  pairs each animated drawn figure with real Rerun views (captures, videos, an opt-in live viewer), as
+  [references/animated-diagrams.md](references/animated-diagrams.md) describes, with
+  [assets/motion.css](assets/motion.css) and [assets/motion.js](assets/motion.js).
 - **Real.** Every number, link, control and picture is real and specific. A picture comes from a Rerun capture, a
   measured run, or a figure drawn from real numbers.
 - **Private data.** A page about a private or restricted dataset shows counts, metadata, and public or labelled
@@ -76,6 +80,8 @@ least every 15 minutes while you work, so a refresh always shows progress; run t
 (nas-publishing.md) each time. Update the badge's "updated" time and its "now" line.
 
 - Figures and charts: [assets/rerun_figure.py](assets/rerun_figure.py) (docs figures, kit boards, `chart_html()`).
+  Animate them and place the real Rerun view beside them with
+  [references/animated-diagrams.md](references/animated-diagrams.md).
 - Each caption's visible line says how to read the picture: what the colours, axes, panels or formula mean. Fold
   only the method and provenance (where the picture came from, flags, run IDs).
 - Icons label words, from the bundled Tabler set in `<skill-dir>/assets/tabler-outline/` (grep `INDEX.tsv`), with the

@@ -51,7 +51,9 @@ accurate text but looked like a wall of prose was sent back: accuracy is not eno
   caption and never present it as a measurement.
 - **Truthful motion.** Animate the mechanism (data moves, time passes, state changes), not the page: no entrance fades on
   every section, no hover effects on every card, no parallax. Prefer 2-3 presets to a raw slider when the presets tell
-  the story.
+  the story. Patterns, timing and the reduced-motion fallback: [animated-diagrams.md](animated-diagrams.md).
+- **Real views beside drawn figures.** On a page about Rerun data, every animated figure has a real Rerun view (a
+  capture, a video, or the opt-in live viewer) next to it; the figure explains, the view proves.
 - **Colour has one meaning per page** (for example blue = reuse, amber = change, green = new or success, red = risk),
   always paired with a word or icon.
 
