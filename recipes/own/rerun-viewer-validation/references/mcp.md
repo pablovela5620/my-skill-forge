@@ -21,7 +21,7 @@ change, `rerun_disconnect`, then connect again.
 
 The UI tools are local-only: connect over `127.0.0.1` on the viewer's own host. For a viewer on another machine, run
 `rerun mcp` (or the scripts) there over SSH, or tunnel its port (`ssh -L <port>:127.0.0.1:<port> <host>`) and
-connect to `127.0.0.1`. A tailnet name (`http://pablo-m5-pro:9876`) fails with "Only connections from the local
+connect to `127.0.0.1`. A network name (`http://<host>:9876`) fails with "Only connections from the local
 machine are allowed".
 
 Open with `rerun_open {"url": "<http url or path>", "navigate": false}`. **Loaded** means `rerun_get_state` lists the

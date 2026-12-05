@@ -7,7 +7,7 @@ package:
   version: "0.44.0"
 
 build:
-  number: 1
+  number: 2
   noarch: generic
   script:
     - mkdir -p $PREFIX/share/agent-skills/${{ skill }}/agents
@@ -50,6 +50,9 @@ tests:
       strict: true
   - script:
       - agentskills read-properties $CONDA_PREFIX/share/agent-skills/${{ skill }} > /dev/null
+      # The skill is general: hosts, people and fleet paths live in the publishing doc of the user's agent rules.
+      - "if grep -rIniE 'ilish-ruler|4800gt|ts[.]net|volume1|fleet|tailnet|pablo|bhuman' $CONDA_PREFIX/share/agent-skills/${{ skill }}; then exit 1; fi"
+      - "if grep -rIwE 'NAS|Conductor|Spark' $CONDA_PREFIX/share/agent-skills/${{ skill }}; then exit 1; fi"
     requirements:
       run:
         - skills-ref
@@ -63,7 +66,8 @@ about:
     - UI-state checks through `rerun mcp` (`viewer-mcp` on 0.42)
     - Sources: a local .rrd/.rbl, or a catalog segment exported with scripts/catalog_export.py
     - Pages: medium (still, video, viewer), size budget and gate, slicing with rrd split, the embed
-    - Public shares: one +rbl.rrd on Hugging Face with an app.rerun.io link, after Pablo approves the upload
+    - Hosting from the publishing doc of the user's agent rules; with no host, a plain video and poster
+    - Public shares: one +rbl.rrd on Hugging Face with an app.rerun.io link, after the user approves the upload
     - Browser checks of embeds, web viewers and gradio apps in GPU Chrome and WebKit
   homepage: https://github.com/pablovela5620/my-skill-forge
   repository: https://github.com/pablovela5620/my-skill-forge

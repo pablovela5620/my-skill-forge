@@ -26,7 +26,7 @@ web viewer opened 0.37.0 and 0.38.1 recordings with their blueprints (it migrate
 cannot open a newer recording. On a skew:
 
 - Newer writer: use a viewer of at least the writer's version (the project env's binary; for pages, install that web
-  viewer with `pixi run python -m scripts.rerun_viewer_install <version>` in `~/agent-fleet`).
+  viewer on your host as the publishing doc that your agent rules point to describes).
 - Messages such as "newer than the local Rerun version", a Sorbet version mismatch, or `Operation is not implemented`
   from a server mean a skew: switch binaries before you judge the recording.
 - `rerun rrd migrate f.rrd` rewrites a file to the newest format in place (it keeps `f.backup.rrd`) and replaces the
@@ -44,8 +44,8 @@ viewer extension, so splat and depth-video recordings render), else `rerun`.
 It claims a free port with a lock file (never 9876), and stops the viewer by process group. Start it with
 `RUST_LOG=info,re_renderer=debug` once and read the `Picked adapter:` line: a CPU adapter (llvmpipe, lavapipe,
 SwiftShader) makes timings and video-decode evidence invalid. A GPU probe that fails in the agent sandbox says nothing
-about the host: ask to rerun it outside the sandbox. Take AV1 video evidence on an x86_64 GPU host (pablo-dl-server),
-not the Spark.
+about the host: ask to rerun it outside the sandbox. Take AV1 video evidence on an x86_64 GPU host; your publishing
+doc may name one.
 
 **Done when** the adapter line names a GPU, and nothing else answers on the viewer's port.
 
@@ -80,15 +80,18 @@ shows the data, not an empty or loading view.
 
 ### 4. Put a recording in a page or a public share
 
+Pages go where your agent rules (AGENTS.md / CLAUDE.md) say. The publishing doc they point to names the host for
+pages, the shared viewer and `embed.js`. If they name no host, use the no-host medium and the local server (pages.md).
+
 Follow [references/pages.md](references/pages.md): the source (a file, or a catalog segment exported with
 `scripts/catalog_export.py`), the medium (still, video or viewer), the size budget for a 10 Mbps reader, the slice
 (`rerun rrd split` + `rerun rrd optimize` + `scripts/rrd_check.py slice`), the size gate (`scripts/rrd_check.py
-gate`), versions in pages, the embed, and the public share (Hugging Face and an app.rerun.io link). Browser checks of
-the result: [references/web.md](references/web.md).
+gate`), versions in pages, the embed or the no-host video, and the public share (Hugging Face and an app.rerun.io
+link). Browser checks of the result: [references/web.md](references/web.md).
 
 **Done when** `rrd_check.py gate` passes (or prints an `--allow-large` reason), the slice check passes, and the
-embed passes the browser checks at the four check sizes; for a public share, Pablo has the checked file, the
-`hf upload` command and the link.
+embed or the no-host video passes the browser checks at the four check sizes; for a public share, the user has the
+checked file, the `hf upload` command and the link.
 
 ### 5. Record the evidence
 

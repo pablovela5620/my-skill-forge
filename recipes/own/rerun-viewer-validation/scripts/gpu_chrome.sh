@@ -17,7 +17,7 @@ h=${size#*x}
 mkdir -p "$prof"
 log="$prof/chrome.log"
 
-# a free X display number of our own (never :1, Pablo's desktop)
+# a free X display number of our own (never :0 or :1, a person's desktop)
 d=120
 while [ -e "/tmp/.X11-unix/X$d" ] || [ -e "/tmp/.X$d-lock" ]; do d=$((d + 1)); done
 Xvfb ":$d" -screen 0 "$((w + 70))x$((h + 150))x24" -nolisten tcp >"$prof/xvfb.log" 2>&1 </dev/null &
