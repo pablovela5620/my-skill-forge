@@ -6,7 +6,7 @@ context:
 
 package:
   name: agent-skill-${{ skill }}
-  version: "0.0.7"
+  version: "0.0.8"
 
 source:
   - url: https://registry.npmjs.org/@tabler/icons/-/icons-${{ tabler_version }}.tgz
@@ -69,6 +69,9 @@ tests:
       - test "$(wc -l < $CONDA_PREFIX/share/agent-skills/${{ skill }}/assets/tabler-outline/INDEX.tsv)" = 5203
       - grep -q "^movie	" $CONDA_PREFIX/share/agent-skills/${{ skill }}/assets/tabler-outline/INDEX.tsv
       - agentskills read-properties $CONDA_PREFIX/share/agent-skills/${{ skill }} > /dev/null
+      # The skill is general: hosts, people and fleet paths live in the publishing doc of the user's agent rules.
+      - "! grep -rIniE 'ilish-ruler|4800gt|tailnet|fleet|pablo' --exclude-dir=tabler-outline $CONDA_PREFIX/share/agent-skills/${{ skill }}"
+      - "! grep -rIwE 'NAS' --exclude-dir=tabler-outline $CONDA_PREFIX/share/agent-skills/${{ skill }}"
     requirements:
       run:
         - skills-ref
@@ -95,7 +98,7 @@ about:
     - Inline CSS/JS with semantic HTML and responsive layout
     - Impeccable-inspired design quality for readable, useful artifacts
     - Rerun house style as a DESIGN.md file, a CSS starter, and diagram primitives
-    - Visual-first rules (Rerun captures vs drawn figures) and a playwright-cli checker at the fleet check sizes
+    - Visual-first rules (Rerun captures vs drawn figures) and a playwright-cli checker at four check sizes
   homepage: https://github.com/pablovela5620/my-skill-forge
   repository: https://github.com/pablovela5620/my-skill-forge
   documentation: https://github.com/pablovela5620/my-skill-forge

@@ -1,13 +1,13 @@
 # Figure + real view: animated diagrams beside real Rerun views
 
 *Figure + real view* is the standard for every explainer, pipeline, architecture and results page. Read this before
-step 3 of SKILL.md for those pages. Open the reference pages at 1400 px and 390 px before you build one:
+step 3 of SKILL.md for those pages. Open the reference pages at 1400 px and 390 px before you build one: the public
+example https://rerun-io.github.io/examples-monorepo/sog/ (media tabs), and any reference pages your publishing doc
+lists. The pattern they share:
 
-- https://artifacts.ilish-ruler.ts.net/handtrack/training-architecture.html (the main one)
-- https://artifacts.ilish-ruler.ts.net/handtrack/training-profile.html
-- https://artifacts.ilish-ruler.ts.net/handtrack/detnet-demo.html
-- https://rerun-io.github.io/examples-monorepo/sog/ (public; media tabs)
-- https://artifacts.ilish-ruler.ts.net/fleet/sample-animated-pipeline.html (small sample built from the assets)
+- An architecture explainer: the whole system, one animated figure per step, under top media tabs.
+- A profile report: the verdict first, then one drawn figure per finding, and the fixes drawn and ranked.
+- A model report: the result first, then the recording, then one section per stage with its figure and real view.
 
 Shared code: [assets/motion.css](../assets/motion.css) (after `rerun.css`) and [assets/motion.js](../assets/motion.js)
 (inline at the end of `<body>`). Paste both into the page; the page stays one file.
@@ -112,11 +112,12 @@ Markup (motion.js gives the ARIA tab behaviour, arrow keys, and `#live` deep lin
   on a tab switch. With reduced motion or Save-Data it does not autoplay and loads nothing (`preload="none"`).
 - `#live` opens the live tab without loading the viewer. The viewer loads only on its own button (embed.js).
 - A viewer control (for example "Stop spinning / Spin") works through the viewer itself: it opens another blueprint.
-- Name the viewer that drew the picture: a custom visualizer by its own name (Pablo's custom splat visualizer), with the Rerun version after it.
+- Name the viewer that drew the picture: a custom visualizer by its own name (for example, a custom splat visualizer),
+  with the Rerun version after it.
 
 ## Lightbox: every picture opens full screen
 
-Pablo: small pictures are "too hard to read" without it. Paste [assets/lightbox.css](../assets/lightbox.css) and
+Small pictures are too hard to read without it. Paste [assets/lightbox.css](../assets/lightbox.css) and
 [assets/lightbox.js](../assets/lightbox.js); the script wires itself.
 
 - **What opens:** every `<figure> <img>` (not one inside a link or an `.rr-embed`), and every element with `data-zoom`

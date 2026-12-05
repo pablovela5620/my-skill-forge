@@ -1,8 +1,8 @@
 ---
 name: html-artifacts
-description: HTML artifacts, visual-first pages in the Rerun house style. Use when a result reads better in a browser than in markdown (explainer or visual guide, report or PR review, plan or comparison, deck, small tool), when a page goes to the NAS or embeds a Rerun recording, or to keep a live progress page for long-running or overnight work.
+description: HTML artifacts, visual-first pages in the Rerun house style. Use when a result reads better in a browser than in markdown (explainer or visual guide, report or PR review, plan or comparison, deck, small tool), when a page is published to a host or embeds a Rerun recording, or to keep a live progress page for long-running or overnight work.
 license: BSD-3-Clause
-compatibility: The checker (scripts/check-artifact.mjs) needs node and playwright-cli on PATH (both in the fleet manifest).
+compatibility: The checker (scripts/check-artifact.mjs) needs node and playwright-cli on PATH.
 ---
 
 # HTML artifacts
@@ -17,11 +17,16 @@ A page the user opens, refreshes while you work, and decides from. Three leading
   (a hub and its topic pages), keeps its pictures in a `media/` folder beside the HTML and is generated from data by a
   small build script. A page may reuse another published page's media by same-origin path, read-only, to avoid a
   large copy; name the source page in a comment, since the link breaks if that page moves.
+- **Publishing.** Publish where your agent rules (AGENTS.md / CLAUDE.md) say, and follow the publishing doc they point
+  to. If they name no host, use the local fallback. Both ways: [references/publishing.md](references/publishing.md).
+  The *live URL* in the steps is the URL the user opens, on the host or on localhost.
 - **Self-contained.** The page ships everything it shows: system fonts, inline SVG, local media. The one outside load is
-  the shared Rerun viewer and `embed.js` on the NAS, for an embedded recording. A public page is the exception: its
-  viewer and recordings load from Hugging Face, as `~/agent-fleet/docs/public-pages.md` says.
+  the shared Rerun viewer and `embed.js` that your host serves, for an embedded recording. A public page is the
+  exception: it follows the public-pages doc that your agent rules point to.
 - **Rerun recordings.** For a recording on the page, follow the `rerun-viewer-validation` skill: it decides still,
-  video or viewer, the size budget per connection, slicing, versions and the embed.
+  video or viewer, the size budget per connection, slicing, versions and the embed. A live viewer needs the shared
+  viewer and `embed.js` hosted by your setup, as its publishing doc describes; with no host, use that skill's video and
+  poster medium and no live viewer.
 - **Figure + real view.** An explainer, pipeline, architecture or results page follows the *figure + real view*
   standard: read [references/animated-diagrams.md](references/animated-diagrams.md) before step 3.
 - **Click to enlarge.** Every still, chart image and card on a page opens full screen on click: paste
@@ -69,8 +74,8 @@ every concept row shows the thing and its representation, and row one answers th
 ### 2. Publish the skeleton
 
 Build the title, the section headings and the first picture or placeholders, with the work-in-progress badge
-(`.rr-wip` in DESIGN.md). Publish it as [references/nas-publishing.md](references/nas-publishing.md) describes, and send
-the user the URL. The URL stays the same from now on.
+(`.rr-wip` in DESIGN.md). Publish it (**Publishing** in the contract), and send the user the live URL. The URL stays
+the same from now on.
 
 **Done when** the live URL shows the badge and the user has the URL.
 
@@ -78,7 +83,7 @@ the user the URL. The URL stays the same from now on.
 
 For each storyboard row, build the section in the house style. Republish after each section or small batch, and at
 least every 15 minutes while you work, so a refresh always shows progress; run the live-content check
-(nas-publishing.md) each time. Update the badge's "updated" time and its "now" line.
+(publishing.md) each time. Update the badge's "updated" time and its "now" line.
 
 - Figures and charts: [assets/rerun_figure.py](assets/rerun_figure.py) (docs figures, kit boards, `chart_html()`).
 - Each caption's visible line says how to read the picture: what the colours, axes, panels or formula mean. Fold
@@ -99,17 +104,17 @@ its drawn figure and its real Rerun view (*figure + real view*), and every pictu
 
 ### 4. Verify
 
-Run `node <skill-dir>/scripts/check-artifact.mjs <published URL>`, then read every screenshot it saves: a PASS proves
-only what the checker measures, and a page can pass and still be a wall of text. Open each embedded Rerun viewer in GPU
-Chrome at the same sizes (nas-publishing.md). For a dense page, also try long and empty content and 125-200 % zoom.
-Details and pitfalls: [references/verification.md](references/verification.md).
+Run `node <skill-dir>/scripts/check-artifact.mjs <live URL>`, then read every screenshot it saves: a PASS proves only
+what the checker measures, and a page can pass and still be a wall of text. Open each embedded live viewer in GPU
+Chrome at the same sizes, as your publishing doc says (no host: no live viewer). For a dense page, also try long and
+empty content and 125-200 % zoom. Details and pitfalls: [references/verification.md](references/verification.md).
 
 **Done when** the checker passes at all four sizes with 0 reduced-motion loops, you have read every screenshot
 (the animated figures in their final, built state), and every section leads with its picture.
 
 ### 5. Final publish
 
-Remove the badge, republish, and run `check-artifact.mjs --final <published URL>` and the live-content check. Send the
+Remove the badge, republish, and run `check-artifact.mjs --final <live URL>` and the live-content check. Send the
 user the URL; for a visual change, the cache-busting form (`<url>?v=<short-hash>`).
 
 **Done when** `--final` passes on the live URL and the served file's sha256 matches your build.

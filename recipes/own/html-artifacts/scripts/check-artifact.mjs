@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Check an HTML artifact in a real browser through playwright-cli, at the fleet check sizes.
+// Check an HTML artifact in a real browser through playwright-cli, at the four check sizes.
 //
 // For each size it opens a fresh session and serves the page's folder at
 // http://artifact.local/ with page.route (playwright-cli blocks file://, and no
@@ -36,7 +36,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 
-// The fleet check sizes: desktop, iPad mini landscape and portrait, phone.
+// The four check sizes: desktop, iPad mini landscape and portrait, phone.
 const SIZES = [[1400, 1000], [1133, 744], [744, 1133], [390, 844]];
 
 function parseArgs(argv) {
