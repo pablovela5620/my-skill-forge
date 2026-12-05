@@ -10,13 +10,17 @@ Use these by default for every task: read, browse and train on them.
 | Host | Unit | Address from another host |
 |---|---|---|
 | pablo-dl-server | `rerun-catalog@51235` | `rerun+http://pablo-dl-server:51235` |
-| dgx-spark | `rerun-catalog@51235` | `rerun+http://dgx-spark:51235` |
 | dgx-spark | `rerun-catalog@9876` | `rerun+http://dgx-spark:9876` |
 
 On the host itself, use `rerun+http://127.0.0.1:<port>`. Docker containers on
 the host use `rerun+http://host.docker.internal:<port>`. Port 51235 is the
 default in examples-monorepo code. Spark :9876 serves bhuman-data and the
 agent traces; its clients are the Macs and the `bhuman-browse` container.
+`rerun-catalog@9876` replaces the old Spark `rerun-catalog.service` on the
+same port.
+
+Spark :51235 is not a standing catalog: `rerun-dev-catalog` (stock 0.41) runs
+there for its live clients.
 
 The table is the declared state in
 `~/agent-fleet/config/rerun-catalog/standing.toml`, which also holds each
@@ -67,7 +71,7 @@ timestamp is newer than your registration, register again.
 Each standing catalog has a hard `MemoryMax`, set well above its normal peak,
 and `MemorySwapMax=0`. The limit counts page cache, but the kernel reclaims
 page cache first, so only heap growth past the limit kills the catalog, and
-the kill restarts it empty. Spark limits are lower because the Spark's RAM
+the kill restarts it empty. The Spark limit is lower because the Spark's RAM
 and GPU memory are one pool.
 
 ## Throwaway catalogs
@@ -85,18 +89,14 @@ no unit, no cleanup. Otherwise:
 
     systemd-run --user --collect --unit rerun-tmp-<purpose>-<port> \
       --setenv=CLAUDE_CODE_SESSION_ID="$CLAUDE_CODE_SESSION_ID" \
-      -p RuntimeMaxSec=24h -p MemoryMax=16G -p MemorySwapMax=0 \
-      -p LimitNOFILE=524288 \
+      -p MemoryMax=16G -p MemorySwapMax=0 -p LimitNOFILE=524288 \
       ~/.pixi/envs/rerun-canonical/bin/rerun-canonical server \
         --host 127.0.0.1 --port <port>
 
 - Port: a free one in 51300-51399.
-- `RuntimeMaxSec` is the lifetime: systemd stops the unit when it ends. If
-  the job needs more, set a longer value, 7 days at most. Data that must stay
-  longer belongs on a standing catalog.
 - The `CLAUDE_CODE_SESSION_ID` tag lets the fleet `SessionEnd` hook stop the
-  units of your Claude session when the session ends. Codex has no such
-  hook; it relies on `RuntimeMaxSec`.
+  units of your Claude session when the session ends. The hook is a safety
+  net, not your cleanup; Codex has no such hook.
 - Bind 0.0.0.0 only when another host must connect.
 - With a stock env, run the real binary
   (`<env>/lib/python3*/site-packages/rerun_cli/rerun server`), not the
@@ -106,13 +106,16 @@ no unit, no cleanup. Otherwise:
   `export XDG_RUNTIME_DIR=/run/user/$(id -u)`.
 - List them: `systemctl --user list-units 'rerun-tmp-*'`.
 
-**Done when** your task ends and you have stopped the unit:
-`systemctl --user stop rerun-tmp-<purpose>-<port>`.
+**Done when** the unit is stopped. Stop it as soon as you are done with it:
+`systemctl --user stop rerun-tmp-<purpose>-<port>`. Data that must stay
+belongs on a standing catalog.
 
 ## Find strays
 
 `pixi run catalog-scan` in `~/agent-fleet` lists every running
-`rerun … server` that is neither a standing unit nor a `rerun-tmp-*` unit
-with a `RuntimeMaxSec`, on this machine and every fleet peer. It only
-reports. Older units, such as dl-server's private `rerun-agent-traces-51234`,
-appear in its list; leave them running, because their fate is Pablo's call.
+`rerun … server` that is neither a standing unit nor a `rerun-tmp-*` unit,
+on this machine and every fleet peer. It only reports. Older units, such as
+dl-server's private `rerun-agent-traces-51234` and the Spark's
+`rerun-dev-catalog`, appear in its list; leave them running, because their
+fate is Pablo's call. The old Spark `rerun-catalog.service` appears until
+`rerun-catalog@9876` replaces it.
