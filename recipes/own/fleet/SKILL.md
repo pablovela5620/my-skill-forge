@@ -1,6 +1,6 @@
 ---
 name: fleet
-description: Fleet operations — use when a task discovers or reaches another machine, installs, updates, or removes a user-level tool or skill, converges a machine, mounts a NAS share or places large data on it, runs or exposes a long-running service, starts a Rerun catalog server or registers into, stops or restarts one, or changes Paseo daemon, MCP, or agent-fleet configuration.
+description: Fleet operations — use when a task discovers or reaches another machine, installs, updates, or removes a user-level tool or skill, converges a machine, mounts a NAS share or places large data on it, runs or exposes a long-running service, starts, stops, restarts, or registers data on a Rerun catalog server, or changes Paseo daemon, MCP, or agent-fleet configuration.
 ---
 
 # Fleet Operations
@@ -64,11 +64,11 @@ and transfers.
 
 ## Rerun catalogs
 
-Read [`references/catalogs.md`](references/catalogs.md) before you start a
-catalog server, register data on a standing catalog, or stop, restart or
-replace any catalog. It holds the standing catalogs (port 51235 on
-dgx-spark and pablo-dl-server, 9876 on dgx-spark), the lifecycle rule (a
-restart drops every registration), and the throwaway recipe.
+Read [`references/catalogs.md`](references/catalogs.md) before you start,
+stop, restart or replace a catalog server, or register data on one. It lists
+the standing catalogs (use them by default), the lifecycle rule (a restart
+drops every registration, so each step needs Pablo's word), and the
+throwaway recipe.
 
 ## Running a service
 
@@ -78,10 +78,10 @@ service, `https://<name>.ilish-ruler.ts.net`. pixi global is for command-line to
 every machine runs from pixi. Read `~/agent-fleet/config/docker/README.md` for the host table and "Add an HTTP app".
 Example: HTML artifacts are served by `config/docker/html-artifacts/` on Conductor as `https://artifacts.ilish-ruler.ts.net/`.
 
-Exception: a native gRPC data server from a pixi env, the standing Rerun catalog, runs as a systemd user unit from
-`~/agent-fleet/config/systemd/`. It serves plain gRPC (h2c) on a host port, which Docktail's HTTPS does not carry; it
-reads the same `file:///mnt/nas/...` paths as its clients, with no autofs bind mount inside a container; and the fleet
-pixi env is its one version pin.
+Exception: the standing Rerun catalogs run as systemd user units from `~/agent-fleet/config/systemd/`. A native gRPC
+data server from a pixi env fits there better than in Compose: it serves plain gRPC (h2c), which Docktail's HTTPS does
+not carry; it reads the same `file:///mnt/nas/...` paths as its clients, which a container reaches only through autofs
+bind mounts; and the fleet pixi env pins its version.
 
 Claude pool: personal Claude goes through `https://claude-pool.ilish-ruler.ts.net` on every machine whose
 `~/.secrets.env` holds `CLAUDE_POOL_KEY`; sync writes the route into `~/.claude/settings.json`, and the work profile

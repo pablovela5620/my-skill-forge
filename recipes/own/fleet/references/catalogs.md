@@ -1,75 +1,74 @@
 # Rerun catalogs on the fleet
 
-Disclosed reference for the [`fleet`](../SKILL.md) skill. Read it before you
-start a catalog server, register data on a standing catalog, or stop, restart
-or replace any catalog.
-
-A catalog keeps its whole index in memory. A server registers nothing by
-itself, so every start begins empty.
+A catalog server keeps its whole index in memory and registers nothing by
+itself: data is in it only because someone registered it since its last start.
 
 ## The standing catalogs
 
-| Host | Unit | Address from another host | MemoryMax |
-|---|---|---|---|
-| pablo-dl-server | `rerun-catalog@51235` | `rerun+http://pablo-dl-server:51235` | 64G |
-| dgx-spark | `rerun-catalog@51235` | `rerun+http://dgx-spark:51235` | 32G |
-| dgx-spark | `rerun-catalog@9876` | `rerun+http://dgx-spark:9876` | 40G |
+Use these by default for every task: read, browse and train on them.
+
+| Host | Unit | Address from another host |
+|---|---|---|
+| pablo-dl-server | `rerun-catalog@51235` | `rerun+http://pablo-dl-server:51235` |
+| dgx-spark | `rerun-catalog@51235` | `rerun+http://dgx-spark:51235` |
+| dgx-spark | `rerun-catalog@9876` | `rerun+http://dgx-spark:9876` |
 
 On the host itself, use `rerun+http://127.0.0.1:<port>`. Docker containers on
 the host use `rerun+http://host.docker.internal:<port>`. Port 51235 is the
 default in examples-monorepo code. Spark :9876 serves bhuman-data and the
 agent traces; its clients are the Macs and the `bhuman-browse` container.
 
-Each is a systemd user unit made from one template,
-`~/agent-fleet/config/systemd/rerun-catalog@.service`. It runs
-`rerun-canonical server --host 0.0.0.0` from the fleet `rerun-canonical`
-env. `~/agent-fleet/config/rerun-catalog/standing.toml` lists the hosts,
-ports and limits. Sync installs and updates the unit files only.
+The table is the declared state in
+`~/agent-fleet/config/rerun-catalog/standing.toml`, which also holds each
+memory limit and its reason. A unit runs only after Pablo enables it, so
+check before you use one:
+`ssh <host> systemctl --user is-active rerun-catalog@<port>`.
 
-These are the default for every task: read, browse and train on them.
+Each unit comes from one template,
+`~/agent-fleet/config/systemd/rerun-catalog@.service`, and runs
+`rerun-canonical server --host 0.0.0.0` from the fleet `rerun-canonical` env.
 
 ## Lifecycle: Pablo's word
 
 Pablo owns the standing catalogs. Enable, start, stop, restart, replace, and
 unregister, rename or `REPLACE` entries only when Pablo says so for that
-action. Stop a catalog by its unit (`systemctl --user stop rerun-catalog@<port>`).
-A kill by process name hits every catalog on the host.
+action. Sync installs and updates the unit files and does nothing more.
 
-**A restart drops every registration.** This includes the automatic restart
-after an out-of-memory kill. After a restart, clients see an empty catalog
-and new entry IDs.
+**A restart drops every registration**, the automatic restart after an
+out-of-memory kill included. Clients then see an empty catalog and new entry
+IDs, and whoever registered must register again.
+
+Stop a catalog by its unit (`systemctl --user stop rerun-catalog@<port>`),
+because a kill by process name hits every catalog on the host.
 
 ## Register data
 
-Registration is a separate step that you do by hand or with your own script.
-The unit does not do it.
+Registration is your step, by hand or with your own script; the unit does
+not do it.
 
 1. Check that the files are final. A registered `.rrd` is immutable: to
    change it, write a new file and register that.
 2. Check `dataset_names()` first. `create_dataset(exist_ok=True)` silently
    joins a dataset of the same name.
-3. Register with a script you keep in your project, so you can run it again.
-   For example, `register_measured.py` with a `layers.json` registered 12
-   layers (57,020 files) on dl-server in 175 s.
-4. Before you rely on your data, check that the catalog has not restarted
-   since you registered:
-   `systemctl --user show rerun-catalog@<port> -p ActiveEnterTimestamp`.
-   If it is newer than your registration, register again.
+3. Register with a script you keep in your project, so you can run it again
+   after a restart. Expect minutes for a large set: 12 layers (57,020 files)
+   took 175 s on dl-server.
+
+**Done when** `dataset_names()` lists your dataset and its segment count
+matches the files you registered.
+
+Later, before you rely on that data, check that the catalog has not
+restarted since you registered:
+`systemctl --user show rerun-catalog@<port> -p ActiveEnterTimestamp`. If the
+timestamp is newer than your registration, register again.
 
 ## Memory limits
 
-Each `MemoryMax` is a hard limit set well above the normal peak, with
-`MemorySwapMax=0`:
-
-- The limit counts page cache. The kernel reclaims page cache first, so only
-  heap growth past the limit kills the catalog.
-- A kill restarts the catalog empty. Whoever registered must register again.
-- No `MemoryHigh`: it would trim the page cache that speeds up NAS reads.
-- dl-server 64G: 12 layers and training gave a 23.8 GiB heap, plus 49.7 GiB
-  of page cache in the cgroup.
-- Spark 32G and 40G: the Spark's RAM and GPU memory are one pool, so the
-  limits leave room for GPU jobs. The old stock :9876 peaked at 33.7 GiB,
-  with 14.8 GiB of swap.
+Each standing catalog has a hard `MemoryMax`, set well above its normal peak,
+and `MemorySwapMax=0`. The limit counts page cache, but the kernel reclaims
+page cache first, so only heap growth past the limit kills the catalog, and
+the kill restarts it empty. Spark limits are lower because the Spark's RAM
+and GPU memory are one pool.
 
 ## Throwaway catalogs
 
@@ -98,21 +97,22 @@ no unit, no cleanup. Otherwise:
 - The `CLAUDE_CODE_SESSION_ID` tag lets the fleet `SessionEnd` hook stop the
   units of your Claude session when the session ends. Codex has no such
   hook; it relies on `RuntimeMaxSec`.
-- When your task ends, stop the unit:
-  `systemctl --user stop rerun-tmp-<purpose>-<port>`.
-- List them: `systemctl --user list-units 'rerun-tmp-*'`.
 - Bind 0.0.0.0 only when another host must connect.
 - With a stock env, run the real binary
   (`<env>/lib/python3*/site-packages/rerun_cli/rerun server`), not the
-  `<env>/bin/rerun` Python wrapper.
+  `<env>/bin/rerun` Python wrapper: the wrapper exits on SIGTERM while its
+  child keeps the port.
 - Over non-interactive SSH, first run
   `export XDG_RUNTIME_DIR=/run/user/$(id -u)`.
+- List them: `systemctl --user list-units 'rerun-tmp-*'`.
+
+**Done when** your task ends and you have stopped the unit:
+`systemctl --user stop rerun-tmp-<purpose>-<port>`.
 
 ## Find strays
 
 `pixi run catalog-scan` in `~/agent-fleet` lists every running
 `rerun … server` that is neither a standing unit nor a `rerun-tmp-*` unit
-with a `RuntimeMaxSec`. It checks this machine and every fleet peer. It
-reports only and stops nothing. Older units, such as dl-server's private
-`rerun-agent-traces-51234`, appear in its list. Leave them as they are; their
-fate is Pablo's call.
+with a `RuntimeMaxSec`, on this machine and every fleet peer. It only
+reports. Older units, such as dl-server's private `rerun-agent-traces-51234`,
+appear in its list; leave them running, because their fate is Pablo's call.
