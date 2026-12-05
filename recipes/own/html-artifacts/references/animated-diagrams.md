@@ -99,7 +99,7 @@ Markup (motion.js gives the ARIA tab behaviour, arrow keys, and `#live` deep lin
     <svg …device-desktop…/><span class="rr-tab-t"><span class="rr-tab-1">Try it live</span><span class="rr-tab-2">Rerun viewer · 4 MB</span></span></button>
 </div>
 <div class="rr-tabpanel" role="tabpanel" id="panel-video" aria-labelledby="tab-video">
-  <video data-autoplay poster="run.poster.jpg"><source src="run.av1.mp4" type='video/mp4; codecs="av01.0.05M.08"'><source src="run.h264.mp4" type="video/mp4"></video>
+  <video data-autoplay preload="none" poster="run.poster.jpg"><source src="run.av1.mp4" type='video/mp4; codecs="av01.0.05M.08"'><source src="run.h264.mp4" type="video/mp4"></video>
 </div>
 <div class="rr-tabpanel" role="tabpanel" id="panel-live" aria-labelledby="tab-live" hidden>
   <figure class="rr-embed" data-rrd="run.rrd" data-rbl="run.rbl" data-poster="run.poster.jpg" data-version="…">…</figure>
@@ -109,7 +109,9 @@ Markup (motion.js gives the ARIA tab behaviour, arrow keys, and `#live` deep lin
 - Both tabs look like one control: the same size, an icon and a two-line label (name, then what it is and its size).
   The selected tab is filled brand blue (`--rr-brand-blue`); the other has a brand-blue outline.
 - `video[data-autoplay]` plays muted, looped and inline while on screen and in the open tab; it pauses off screen and
-  on a tab switch. With reduced motion or Save-Data it does not autoplay and loads nothing (`preload="none"`).
+  on a tab switch. With reduced motion or Save-Data it does not autoplay; the reader presses play.
+- Write `preload="none"` on every `<video>`: the browser starts its default preload before motion.js runs, and
+  motion.js never raises preload. The one video that loads before a press is a `data-autoplay` video on screen.
 - `#live` opens the live tab without loading the viewer. The viewer loads only on its own button (embed.js).
 - A viewer control (for example "Stop spinning / Spin") works through the viewer itself: it opens another blueprint.
 - Name the viewer that drew the picture: a custom visualizer by its own name (for example, a custom splat visualizer),

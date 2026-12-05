@@ -21,7 +21,8 @@
   }));
 
   // 2. Videos: data-autoplay videos play muted and looped only while on screen and in a visible tab; never under
-  //    reduced motion or Save-Data (then preload none, and the reader presses play).
+  //    reduced motion or Save-Data (then the reader presses play). It never raises preload: only play() on an on-screen
+  //    video loads one, so the markup sets preload="none" (references/animated-diagrams.md).
   const vids = [...document.querySelectorAll("video[data-autoplay]")];
   const may = !reduced && !saveData;
   const seen = new Map();
@@ -30,8 +31,8 @@
     else if (!v.paused) v.pause();
   };
   vids.forEach((v) => {
-    v.muted = true; v.loop = true; v.playsInline = true; v.preload = may ? "metadata" : "none";
-    if (!may) v.controls = true;
+    v.muted = true; v.loop = true; v.playsInline = true;
+    if (!may) { v.preload = "none"; v.controls = true; }
   });
   if ("IntersectionObserver" in window) {
     const vio = new IntersectionObserver((es) => es.forEach((e) => { seen.set(e.target, e.isIntersecting); sync(e.target); }), { threshold: 0.25 });
