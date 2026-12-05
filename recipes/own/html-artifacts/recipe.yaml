@@ -70,8 +70,8 @@ tests:
       - grep -q "^movie	" $CONDA_PREFIX/share/agent-skills/${{ skill }}/assets/tabler-outline/INDEX.tsv
       - agentskills read-properties $CONDA_PREFIX/share/agent-skills/${{ skill }} > /dev/null
       # The skill is general: hosts, people and fleet paths live in the publishing doc of the user's agent rules.
-      - "! grep -rIniE 'ilish-ruler|4800gt|tailnet|fleet|pablo' --exclude-dir=tabler-outline $CONDA_PREFIX/share/agent-skills/${{ skill }}"
-      - "! grep -rIwE 'NAS' --exclude-dir=tabler-outline $CONDA_PREFIX/share/agent-skills/${{ skill }}"
+      - "if grep -rIniE 'ilish-ruler|4800gt|ts[.]net|volume1|handtrack|agent-fleet|fleet-artifacts|nas-publishing|pablo' --exclude-dir=tabler-outline $CONDA_PREFIX/share/agent-skills/${{ skill }}; then exit 1; fi"
+      - "if grep -rIwE 'NAS|Conductor' --exclude-dir=tabler-outline $CONDA_PREFIX/share/agent-skills/${{ skill }}; then exit 1; fi"
     requirements:
       run:
         - skills-ref

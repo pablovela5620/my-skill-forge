@@ -1,9 +1,9 @@
 # Figure + real view: animated diagrams beside real Rerun views
 
 *Figure + real view* is the standard for every explainer, pipeline, architecture and results page. Read this before
-step 3 of SKILL.md for those pages. Open the reference pages at 1400 px and 390 px before you build one: the public
-example https://rerun-io.github.io/examples-monorepo/sog/ (media tabs), and any reference pages your publishing doc
-lists. The pattern they share:
+step 3 of SKILL.md for those pages. Before you build one, open the public example
+https://rerun-io.github.io/examples-monorepo/sog/ (media tabs), and any reference pages your publishing doc lists, at
+1400 px and 390 px. Three shapes this standard takes:
 
 - An architecture explainer: the whole system, one animated figure per step, under top media tabs.
 - A profile report: the verdict first, then one drawn figure per finding, and the fixes drawn and ranked.

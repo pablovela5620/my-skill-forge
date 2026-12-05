@@ -1,5 +1,5 @@
 /* Animated diagrams and media tabs for HTML artifacts (references/animated-diagrams.md).
-   Paste after rerun.css. Taken from handtrack/training-architecture.html and the public SOG page.
+   Paste after rerun.css. Taken from an architecture-explainer reference page and the public SOG page.
    A figure is a .viz; motion.js adds .play once when it scrolls into view and .paused while it is off screen. */
 :root { --ease: cubic-bezier(.16, 1, .3, 1); }
 

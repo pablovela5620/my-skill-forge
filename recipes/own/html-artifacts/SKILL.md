@@ -21,12 +21,12 @@ A page the user opens, refreshes while you work, and decides from. Three leading
   to. If they name no host, use the local fallback. Both ways: [references/publishing.md](references/publishing.md).
   The *live URL* in the steps is the URL the user opens, on the host or on localhost.
 - **Self-contained.** The page ships everything it shows: system fonts, inline SVG, local media. The one outside load is
-  the shared Rerun viewer and `embed.js` that your host serves, for an embedded recording. A public page is the
-  exception: it follows the public-pages doc that your agent rules point to.
+  the shared Rerun viewer and `embed.js`, for an embedded recording. A public page is the exception: its viewer and
+  recordings load from a public origin, as the public-pages doc that your agent rules point to says.
 - **Rerun recordings.** For a recording on the page, follow the `rerun-viewer-validation` skill: it decides still,
   video or viewer, the size budget per connection, slicing, versions and the embed. A live viewer needs the shared
-  viewer and `embed.js` hosted by your setup, as its publishing doc describes; with no host, use that skill's video and
-  poster medium and no live viewer.
+  viewer and `embed.js` hosted by your setup, as its publishing doc describes; with no host, use a video and poster
+  and no live viewer ([references/publishing.md](references/publishing.md)).
 - **Figure + real view.** An explainer, pipeline, architecture or results page follows the *figure + real view*
   standard: read [references/animated-diagrams.md](references/animated-diagrams.md) before step 3.
 - **Click to enlarge.** Every still, chart image and card on a page opens full screen on click: paste
@@ -74,8 +74,8 @@ every concept row shows the thing and its representation, and row one answers th
 ### 2. Publish the skeleton
 
 Build the title, the section headings and the first picture or placeholders, with the work-in-progress badge
-(`.rr-wip` in DESIGN.md). Publish it (**Publishing** in the contract), and send the user the live URL. The URL stays
-the same from now on.
+(`.rr-wip` in DESIGN.md). Publish it as [references/publishing.md](references/publishing.md) and your publishing doc
+describe, and send the user the live URL. The URL stays the same from now on.
 
 **Done when** the live URL shows the badge and the user has the URL.
 
@@ -83,7 +83,7 @@ the same from now on.
 
 For each storyboard row, build the section in the house style. Republish after each section or small batch, and at
 least every 15 minutes while you work, so a refresh always shows progress; run the live-content check
-(publishing.md) each time. Update the badge's "updated" time and its "now" line.
+(references/publishing.md) each time. Update the badge's "updated" time and its "now" line.
 
 - Figures and charts: [assets/rerun_figure.py](assets/rerun_figure.py) (docs figures, kit boards, `chart_html()`).
 - Each caption's visible line says how to read the picture: what the colours, axes, panels or formula mean. Fold
@@ -105,8 +105,8 @@ its drawn figure and its real Rerun view (*figure + real view*), and every pictu
 ### 4. Verify
 
 Run `node <skill-dir>/scripts/check-artifact.mjs <live URL>`, then read every screenshot it saves: a PASS proves only
-what the checker measures, and a page can pass and still be a wall of text. Open each embedded live viewer in GPU
-Chrome at the same sizes, as your publishing doc says (no host: no live viewer). For a dense page, also try long and
+what the checker measures, and a page can pass and still be a wall of text. Open each embedded live viewer on its live URL in GPU
+Chrome at the same sizes (`rerun-viewer-validation` skill, `references/web.md`). For a dense page, also try long and
 empty content and 125-200 % zoom. Details and pitfalls: [references/verification.md](references/verification.md).
 
 **Done when** the checker passes at all four sizes with 0 reduced-motion loops, you have read every screenshot

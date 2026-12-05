@@ -19,8 +19,9 @@
 // titles not mono, italic text, box shadows, gradients. Notes do not fail the check; read them.
 // --full also saves each scene whole (<size>-<id>-full.png), including the part below the fold.
 //
-// A published page (an https:// URL) is checked as served, so absolute paths such as the shared Rerun viewer
-// (/rerun-viewer/embed.js) resolve; a local file is served from its folder and absolute paths outside it 404.
+// A published page (an http:// or https:// URL, a local server included) is checked as served, so absolute paths
+// such as the shared Rerun viewer (/rerun-viewer/embed.js) resolve; a local file is served from its folder and
+// absolute paths outside it 404.
 // It also fails on visible buttons, summaries, inputs and selects smaller than 44 x 44 px (touch targets), and on any
 // visible link or control whose centre is covered by a fixed, sticky or absolute layer of another element.
 //

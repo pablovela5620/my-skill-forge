@@ -1,5 +1,5 @@
 /* Animated figures and media tabs for HTML artifacts (references/animated-diagrams.md). Paste inline at the end of
-   <body>, after the markup. Taken from handtrack/training-architecture.html and the public SOG page. */
+   <body>, after the markup. Taken from an architecture-explainer reference page and the public SOG page. */
 (() => {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const saveData = !!(navigator.connection && navigator.connection.saveData);
