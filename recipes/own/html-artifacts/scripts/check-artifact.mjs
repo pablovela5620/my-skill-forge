@@ -16,7 +16,8 @@
 //
 // It reports whether the work-in-progress badge ([data-wip] or .rr-wip) is on the page; --final fails when it is.
 // It reports house-style notes (DESIGN.md): body not #000, labels not mono uppercase, stat values in mono, chart
-// titles not mono, italic text, box shadows, gradients. Notes do not fail the check; read them.
+// titles not mono, italic text, box shadows, gradients. Notes do not fail the check; read them. They skip elements
+// that draw no box (<source>, display: none) and the shared embed markup (.rr-embed), which the host's embed.css styles.
 // --full also saves each scene whole (<size>-<id>-full.png), including the part below the fold.
 //
 // A published page (an http:// or https:// URL, a local server included) is checked as served, so absolute paths
@@ -190,7 +191,8 @@ const RUN_CODE = `async page => {
     let italic = 0, shadow = 0, gradient = 0;
     const first = { italic: "", shadow: "", gradient: "" };
     for (const el of document.body.querySelectorAll("*")) {
-      if (el.closest("svg")) continue;
+      // No box (<source>, display: none) or the host's embed markup: see the header.
+      if (el.closest("svg, .rr-embed") || !el.getClientRects().length) continue;
       const cs = getComputedStyle(el);
       const own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
       if (own && cs.fontStyle === "italic") { italic++; first.italic ||= name(el); }

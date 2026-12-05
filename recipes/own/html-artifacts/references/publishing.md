@@ -22,15 +22,22 @@ rules here apply on every host. When your rules name no host, serve the page fro
 ## Local fallback
 
 1. Write the page outside any repo, to `/tmp/html-artifacts/<project>/<name>.html`.
-2. Serve that folder from one local server for every project. If `/tmp/html-artifacts/.server` (one line,
-   `<pid> <port>`) names a live PID (`kill -0 <pid>`), reuse that server and its port. Otherwise start one that
-   outlives your shell, on a free port, and write `$!` and the port to `.server`:
-   `nohup python3 -u -m http.server 0 --bind 127.0.0.1 --directory /tmp/html-artifacts > /tmp/html-artifacts.log 2>&1 &`
-   (after a moment, the first log line names the port). Any static server works.
+2. Start your own server; it is yours alone, so no other agent stops it. The bundled `scripts/serve.py` (Python 3.12+,
+   standard library) answers Range requests, which Safari needs to play video, binds `127.0.0.1`, takes a free port,
+   and prints its base URL on the first line:
+
+   ```bash
+   S=$(mktemp -d /tmp/html-artifacts-serve.XXXXXX)
+   nohup python3 -u <skill-dir>/scripts/serve.py /tmp/html-artifacts > "$S/log" 2>&1 &
+   echo $! > "$S/pid"
+   sleep 1; head -1 "$S/log"    # http://127.0.0.1:<port>/
+   ```
+
+   Keep `$S` in your notes: its `pid` and the port in its `log` are how you reach and stop your server.
 3. The live URL is `http://127.0.0.1:<port>/<project>/<name>.html`. It opens only on this machine: a user on another
    machine needs a host, or a copy of the folder.
-4. When the user is done with the page, stop the server by the PID in `.server`, check with `ps -p <pid>` that it is
-   gone, and delete `.server`. The file stays; the URL stops.
+4. When the user is done with the page, stop your server by its PID (`kill "$(cat "$S/pid")"`), check with
+   `ps -p "$(cat "$S/pid")"` that it is gone, then `rm -r "$S"`. The file stays; the URL stops.
 
 With the local server, these done conditions change:
 
@@ -38,9 +45,9 @@ With the local server, these done conditions change:
   and the sha256 match compares the file the local server serves with your build.
 - **Collision check** is `test -e` on the local path.
 - **Rerun recordings** have no live viewer: no `.rr-embed`, no "Try it live" tab. Show the recording as a plain
-  `<video poster>` (the video panel markup in [animated-diagrams.md](animated-diagrams.md)), with the video and
-  poster files from the `rerun-viewer-validation` skill. The checker then lists no requests that leave the page's
-  origin.
+  `<video preload="none" poster>` (the video panel markup in [animated-diagrams.md](animated-diagrams.md)), with the
+  video and poster files from the `rerun-viewer-validation` skill. The checker then lists no requests that leave the
+  page's origin.
 
 ## Check sizes
 

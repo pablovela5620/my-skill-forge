@@ -6,7 +6,7 @@ context:
 
 package:
   name: agent-skill-${{ skill }}
-  version: "0.0.8"
+  version: "0.0.9"
 
 source:
   - url: https://registry.npmjs.org/@tabler/icons/-/icons-${{ tabler_version }}.tgz
@@ -57,11 +57,12 @@ tests:
         - share/agent-skills/${{ skill }}/assets/progress/progress_state.py
         - share/agent-skills/${{ skill }}/assets/progress/progress_page.py
         - share/agent-skills/${{ skill }}/scripts/check-artifact.mjs
+        - share/agent-skills/${{ skill }}/scripts/serve.py
         - share/agent-skills/${{ skill }}/assets/tabler-outline/*.svg
         - share/agent-skills/${{ skill }}/assets/tabler-outline/movie.svg
         - share/agent-skills/${{ skill }}/assets/tabler-outline/LICENSE
         - share/agent-skills/${{ skill }}/assets/tabler-outline/INDEX.tsv
-        # rattler-build keeps the recipe test files (tests/test_progress.py) for the script test below
+        # rattler-build keeps the recipe test files (tests/test_progress.py, tests/test_serve.py) for the script tests below
         - etc/conda/test-files/agent-skill-${{ skill }}/**
       strict: true
   - script:
@@ -76,8 +77,10 @@ tests:
       run:
         - skills-ref
   # The live progress page: the state schema rejects prose, the renderer draws the fixed shape (tests/test_progress.py).
+  # The local fallback server: full GET, Range 206 and 416, MIME types (tests/test_serve.py).
   - script:
       - PROGRESS_DIR=$CONDA_PREFIX/share/agent-skills/${{ skill }}/assets/progress pytest -q -p no:cacheprovider tests/test_progress.py
+      - SERVE_PY=$CONDA_PREFIX/share/agent-skills/${{ skill }}/scripts/serve.py pytest -q -p no:cacheprovider tests/test_serve.py
     requirements:
       run:
         - python 3.13.*
