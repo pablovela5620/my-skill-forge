@@ -4,11 +4,11 @@ context:
 
 package:
   name: agent-skill-${{ skill }}
-  version: "0.0.2"
+  version: "0.0.3"
 
 source:
   git: https://github.com/rerun-io/rerun
-  rev: 5f40dc900aeff92d2a21009595b4b7751366d000
+  rev: 092bddaef23a40294c02a72b5858fba38645fcf3
   # Local fix: the fan-out example used a cast filter that its own pushdown rule says is not pushed down.
   # Drop this patch when upstream fixes the example (the build fails when the patch stops applying).
   patches:
