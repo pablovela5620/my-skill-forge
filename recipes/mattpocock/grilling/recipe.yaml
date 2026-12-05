@@ -3,10 +3,10 @@ context:
   upstream_path: skills/productivity/grilling
 package:
   name: agent-skill-${{ skill }}
-  version: "0.0.2"
+  version: "0.0.3"
 source:
   git: https://github.com/mattpocock/skills
-  rev: 7739eaed7f8f3915437a8def198a6d0d7206dbc7
+  rev: 72188b29f453b07d5759c56e303e1542cb1cea92
 build:
   number: 0
   noarch: generic
