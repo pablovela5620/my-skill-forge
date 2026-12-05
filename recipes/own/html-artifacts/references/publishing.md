@@ -22,14 +22,15 @@ rules here apply on every host. When your rules name no host, serve the page fro
 ## Local fallback
 
 1. Write the page outside any repo, to `/tmp/html-artifacts/<project>/<name>.html`.
-2. Serve that folder from one local server for every project. If `/tmp/html-artifacts/.server` names a live PID
-   (`kill -0 <pid>`), reuse that server and its port. Otherwise start one in the background on a free port and write
-   its PID and port to `.server`:
-   `python3 -u -m http.server 0 --bind 127.0.0.1 --directory /tmp/html-artifacts > /tmp/html-artifacts.log 2>&1 &`
-   (the first log line names the port). Any static server works.
+2. Serve that folder from one local server for every project. If `/tmp/html-artifacts/.server` (one line,
+   `<pid> <port>`) names a live PID (`kill -0 <pid>`), reuse that server and its port. Otherwise start one that
+   outlives your shell, on a free port, and write `$!` and the port to `.server`:
+   `nohup python3 -u -m http.server 0 --bind 127.0.0.1 --directory /tmp/html-artifacts > /tmp/html-artifacts.log 2>&1 &`
+   (after a moment, the first log line names the port). Any static server works.
 3. The live URL is `http://127.0.0.1:<port>/<project>/<name>.html`. It opens only on this machine: a user on another
    machine needs a host, or a copy of the folder.
-4. When the user is done with the page, stop the server by the PID in `.server`. The file stays; the URL stops.
+4. When the user is done with the page, stop the server by the PID in `.server`, check with `ps -p <pid>` that it is
+   gone, and delete `.server`. The file stays; the URL stops.
 
 With the local server, these done conditions change:
 
