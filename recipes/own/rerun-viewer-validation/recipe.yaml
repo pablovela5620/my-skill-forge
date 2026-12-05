@@ -51,8 +51,9 @@ tests:
   - script:
       - agentskills read-properties $CONDA_PREFIX/share/agent-skills/${{ skill }} > /dev/null
       # The skill is general: hosts, people and fleet paths live in the publishing doc of the user's agent rules.
-      - "if grep -rIniE 'ilish-ruler|4800gt|ts[.]net|volume1|fleet|tailnet|pablo|bhuman' $CONDA_PREFIX/share/agent-skills/${{ skill }}; then exit 1; fi"
-      - "if grep -rIwE 'NAS|Conductor|Spark' $CONDA_PREFIX/share/agent-skills/${{ skill }}; then exit 1; fi"
+      # grep exits 1 only when it ran and found nothing; a match (0) or an error (2) fails the test.
+      - "rc=0; grep -rIniE 'ilish-ruler|4800gt|ts[.]net|volume1|fleet|tailnet|pablo|bhuman|caddy|docktail|funnel|mac-mini|dl-server|dgx' $CONDA_PREFIX/share/agent-skills/${{ skill }} || rc=$?; test $rc -eq 1"
+      - "rc=0; grep -rIwiE 'NAS|Conductor|Spark' $CONDA_PREFIX/share/agent-skills/${{ skill }} || rc=$?; test $rc -eq 1"
     requirements:
       run:
         - skills-ref

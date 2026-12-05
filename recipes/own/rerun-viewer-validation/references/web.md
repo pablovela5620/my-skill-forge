@@ -5,12 +5,12 @@ browser.
 
 ## Check sizes and GPU Chrome
 
-Check every page with an embedded viewer at 1400 px (desktop), 1133x744 and
+Check every page with a recording at 1400 px (desktop), 1133x744 and
 744x1133 (iPad mini) and 390 px (phone): no horizontal scroll, readable panel
 titles, the viewer fits its box (full-screen apps: no page scroll), touch
 targets of 44 px or more. Keep layouts fluid from 700 to 1200 px.
 
-On a host with an NVIDIA GPU, start headed Chrome on a private Xvfb display
+On a machine with an NVIDIA GPU, start headed Chrome on a private Xvfb display
 with this skill's `scripts/gpu_chrome.sh <profile> 1400x1000 <port>` (it
 prints `PID`, `XVFB_PID`, `CDP`; stop both by PID). Prove the GPU before you
 trust a screenshot: `chrome://gpu` must show WebGPU and WebGL "Hardware
@@ -35,10 +35,13 @@ loaded (AV1 in Chrome); click "Open live viewer", poll `get_state()` until
 `loading` is empty, screenshot the stage and look at it (data visible, not an
 empty view), and read the console (only egui "viewport command" warnings are
 expected). Once more with low data: `Network.emulateNetworkConditions`
-(3G-like) plus `saveData` true; pass = no autoplay, no video bytes, one
+(3G-like) plus `Emulation.setDataSaverOverride` true; pass = no autoplay, no video bytes, one
 confirm before the live viewer. In normal mode, videos below the fold load
 no bytes until they scroll into view (`preload="none"`). Bound each `get_state()` call with a timeout; a call on a viewer
 that is stopping can hang.
+
+Pass for a no-host video (pages.md, No host): the poster shows, the AV1 source plays and shows data, the network log
+has no request that leaves the page's origin, and with low data (as above) there is no autoplay and no video bytes.
 
 Expected console noise, nothing else: egui `Unhandled egui viewport command`
 warnings (Decorations, Transparent, RequestUserAttention); traces also report
@@ -57,8 +60,9 @@ just to validate.
 ## The 0.42 JS API
 
 `@rerun-io/web-viewer` 0.42 names are snake_case (`start`, `open`, `close`, `get_state`, `set_time`, `set_location`,
-`stop`); newer docs show camelCase. Pass `check_for_updates_on_startup: false` (the GitHub check can return 403,
-for example on a private network). The viewer sets inline styles on the parent element it gets: give it an inner element that fills your box.
+`stop`); newer docs show camelCase. Pass `check_for_updates_on_startup: false`: the update check can fail (403
+offline or on a private network), and its console error fails the console
+check. The viewer sets inline styles on the parent element it gets: give it an inner element that fills your box.
 Set the time with `viewer.set_time({ timeline, sequence | duration_nanos | timestamp_nanos, play_state: "paused" })`
 after `get_state().loading` is empty: a blueprint with a time panel sets the cursor when it loads. Bound every
 `get_state()` call with a timeout; a call on a viewer that is stopping can hang. WASM allocation fails near 2 GiB

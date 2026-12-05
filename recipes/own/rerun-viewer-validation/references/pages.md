@@ -3,14 +3,12 @@
 The single source for Rerun media outside the viewer: the source, the medium, the budget, the slice, versions, the
 embed and the public share. The `html-artifacts` skill owns the page itself and points here.
 
-The *host* is where readers open a page. Your agent rules (AGENTS.md / CLAUDE.md) name it, and the publishing doc they
-point to says where pages, the shared viewer and `embed.js` live. When they name no host, the page is served from the
-local server of the `html-artifacts` skill and shows the recording with the no-host medium.
+Your publishing doc (SKILL.md) names your host. With no host, follow the No host row.
 
 | Destination | Host | Opens with | Follow |
 |---|---|---|---|
 | Private page | The host of your publishing doc | `embed.js` (`.rrd` and `.rbl` side by side) | Source, Medium, Budget, Slice, The embed |
-| Page with no host | The local server (`html-artifacts`, `references/publishing.md`, Local fallback) | A plain `<video poster>`, no live viewer | Source, Medium, Budget, No host |
+| Page with no host | A local server | A plain `<video poster>` | Source, Medium, Budget, No host |
 | Public link | A Hugging Face dataset | `app.rerun.io/version/<v>/index.html?url=` (one `+rbl.rrd`) | Source, Budget, Slice, Public share |
 | Both | Both | Both | Export and slice once; the page takes the slice and `.rbl`, the link the joined file |
 
@@ -50,8 +48,8 @@ with the same application id.
 | Data to explore: 3D, values, many entities | Video or still, with the viewer one tap away | Always; the slice by default |
 | A private or restricted dataset | Counts and public or synthetic samples only | No |
 
-On a host, a video always comes with the viewer: same poster, same recording. With no host, the viewer column does not
-apply: the page shows the still or the video alone. The page never starts a viewer by itself.
+On a host, a video always comes with the viewer: same poster, same recording. With no host, the figure is the still
+or the video alone. The page never starts a viewer by itself.
 
 ## Budget: size for 10 Mbps
 
@@ -62,7 +60,7 @@ Readers open pages on fast home links and on about 10 Mbps outside (iPad, phone)
 |---|---|---|---|
 | Poster | 150 KB | 0.1 s | with the page |
 | Video loop (AV1; H.264 fallback) | 2 MB | 1.6 s | on screen (`preload="none"`) |
-| Viewer wasm (first viewer per visit) | today 70 MB, no compression (56.7 s measured) | | on tap |
+| Viewer wasm (first viewer per visit) | 70 MB raw (56.7 s measured); 10.9 MB as brotli (Hosting facts) | | on tap |
 | "Open viewer": the slice | 25 MB | 20 s | on tap |
 | "Full recording" | 300 MB | 4 min | on tap; its size on the button |
 
@@ -106,8 +104,6 @@ python scripts/rrd_check.py slice --full run.rrd --slice run.slice.rrd
 
 ## Versions in pages
 
-These apply to the shared viewer on a host.
-
 - `data-version` names a folder under `/rerun-viewer/`; it must be ≥ the writer version
   (`rrd_check.py version`). Installed versions and the default are in `/rerun-viewer/versions.json`.
 - A missing viewer folder kills the page's viewer buttons: 8 pages lost theirs when `0.38.1/` went. The 0.42.0
@@ -143,13 +139,12 @@ Output: `run.av1.mp4` (SVT-AV1, screen content), `run.h264.mp4` (960 px) and `ru
 
 ## No host: video and poster
 
-When your agent rules name no host, the page has no live viewer: no `.rr-embed`, no `embed.js`, no viewer button.
-Show the recording as a plain `<video poster>` with the video set and the poster from `rrd_to_video.py --embed`
-(above), next to the page:
+With no host, the page holds a plain `<video poster>` and nothing from the embed. Put the video set and the poster
+from `rrd_to_video.py --embed` (above) next to the page:
 
 ```html
 <figure>
-  <video data-autoplay poster="run.poster.jpg">
+  <video data-autoplay muted loop playsinline preload="none" poster="run.poster.jpg">
     <source src="run.av1.mp4" type='video/mp4; codecs="av01.0.05M.08"'>
     <source src="run.h264.mp4" type="video/mp4">
   </video>
@@ -157,15 +152,13 @@ Show the recording as a plain `<video poster>` with the video set and the poster
 </figure>
 ```
 
-- In an `html-artifacts` page, its `motion.js` plays a `data-autoplay` video muted and looped while it is on screen,
-  and never under reduced motion or Save-Data (`references/animated-diagrams.md`, the video panel). Elsewhere, write
-  `controls muted loop playsinline preload="none"` instead of `data-autoplay`, so no video bytes load before play.
+- `preload="none"` keeps video bytes off the wire until play, Save-Data included. In an `html-artifacts` page, its
+  `motion.js` plays `data-autoplay` videos (`references/animated-diagrams.md`, the video panel); a page without it
+  adds `controls`, so the reader can play the video.
 - Gate the poster and the video only: `rrd_check.py gate --poster run.poster.jpg --video run.av1.mp4 run.h264.mp4`.
-- Check the page at its local URL, from the local server of the `html-artifacts` skill (`references/publishing.md`,
-  Local fallback), with the browser checks in [web.md](web.md).
+- Serve the page from the local server of the `html-artifacts` skill (`references/publishing.md`, Local fallback).
 
-**Done when** the gate passes, and in GPU Chrome at the four check sizes the poster shows, the AV1 source plays and
-shows data, and the network log has no request that leaves the page's origin.
+**Done when** the gate passes and the page passes the no-host video checks of [web.md](web.md) on its local URL.
 
 ## Public share: Hugging Face and an app.rerun.io link
 
@@ -197,8 +190,9 @@ fetch the file.
 3. **Check before the upload.** A still of the joined file with no `.rbl` (`scripts/stills.py --rrd <name>+rbl.rrd`),
    then the file in a web viewer of version `<v>`, in GPU Chrome ([web.md](web.md)). On a host: copy the file to a
    folder on the host and open `<host>/rerun-viewer/<v>/index.html?url=<percent-encoded file URL>` (publishing doc).
-   With no host: `rerun --serve-web --bind 127.0.0.1 --web-viewer-port 0 --port 0 <name>+rbl.rrd` with a rerun binary
-   of version `<v>`, and open the `connect at` URL it logs; stop it by PID.
+   With no host, serve the file and a web viewer from a rerun binary of version `<v>`:
+   `rerun --serve-web --bind 127.0.0.1 --web-viewer-port 0 --port 0 <name>+rbl.rrd > serve.log 2>&1 & echo $! > serve.pid`,
+   open the `connect at` URL in `serve.log`, then `kill $(cat serve.pid)` and confirm with `ps -p`.
 4. **Ask, upload, link.** The command for the user:
 
    ```sh
@@ -219,8 +213,9 @@ browser check.
 Your publishing doc gives the facts of your host. These hold on every host:
 
 - Keep pages, the shared viewer and `.rrd` files on one origin: then no CORS is needed.
-- A host can serve each wasm's precompressed brotli file (`brotli --quality=11`, Rerun's method: 70 MB npm wasm →
-  10.9 MB, 101 MB gsplat → 15.4 MB) with `Content-Encoding: br`. Custom builds are listed in `versions.json`.
+- Expect `Content-Encoding: br` on the viewer wasm: the host serves each wasm's precompressed brotli file
+  (`brotli --quality=11`, Rerun's method: 70 MB npm wasm → 10.9 MB, 101 MB gsplat → 15.4 MB). Without it the first
+  viewer costs about 57 s at 10 Mbps.
 - `embed.js` uses the npm build (`/rerun-viewer/<v>/npm/`), which sends no analytics. The app build
   (`/rerun-viewer/<v>/`, the "Open full screen" target) posts analytics to `tel.rerun.io`, checks GitHub for updates
   and loads Google Fonts.

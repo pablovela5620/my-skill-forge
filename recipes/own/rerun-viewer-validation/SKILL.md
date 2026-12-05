@@ -9,6 +9,10 @@ compatibility: Needs the rerun binary (0.42+; its MCP server is `rerun mcp` from
 **Pixels** prove what rendered; logs, a clean exit and `rrd stats` prove only what was sent. Work **versions first**,
 capture in **batches** from one headless viewer, and keep every page recording inside its **budget**.
 
+Your *publishing doc* is the doc your agent rules (AGENTS.md / CLAUDE.md) point to for pages. It names your *host*
+(where readers open a page, with the shared viewer and `embed.js`) and the machines of your setup. With no publishing
+doc there is no host: [references/pages.md](references/pages.md), No host.
+
 ## Steps
 
 ### 1. Versions first
@@ -26,7 +30,7 @@ web viewer opened 0.37.0 and 0.38.1 recordings with their blueprints (it migrate
 cannot open a newer recording. On a skew:
 
 - Newer writer: use a viewer of at least the writer's version (the project env's binary; for pages, install that web
-  viewer on your host as the publishing doc that your agent rules point to describes).
+  viewer on your host as your publishing doc describes).
 - Messages such as "newer than the local Rerun version", a Sorbet version mismatch, or `Operation is not implemented`
   from a server mean a skew: switch binaries before you judge the recording.
 - `rerun rrd migrate f.rrd` rewrites a file to the newest format in place (it keeps `f.backup.rrd`) and replaces the
@@ -44,7 +48,7 @@ viewer extension, so splat and depth-video recordings render), else `rerun`.
 It claims a free port with a lock file (never 9876), and stops the viewer by process group. Start it with
 `RUST_LOG=info,re_renderer=debug` once and read the `Picked adapter:` line: a CPU adapter (llvmpipe, lavapipe,
 SwiftShader) makes timings and video-decode evidence invalid. A GPU probe that fails in the agent sandbox says nothing
-about the host: ask to rerun it outside the sandbox. Take AV1 video evidence on an x86_64 GPU host; your publishing
+about the host: ask to rerun it outside the sandbox. Take AV1 video evidence on an x86_64 GPU machine; your publishing
 doc may name one.
 
 **Done when** the adapter line names a GPU, and nothing else answers on the viewer's port.
@@ -80,18 +84,15 @@ shows the data, not an empty or loading view.
 
 ### 4. Put a recording in a page or a public share
 
-Pages go where your agent rules (AGENTS.md / CLAUDE.md) say. The publishing doc they point to names the host for
-pages, the shared viewer and `embed.js`. If they name no host, use the no-host medium and the local server (pages.md).
-
 Follow [references/pages.md](references/pages.md): the source (a file, or a catalog segment exported with
 `scripts/catalog_export.py`), the medium (still, video or viewer), the size budget for a 10 Mbps reader, the slice
 (`rerun rrd split` + `rerun rrd optimize` + `scripts/rrd_check.py slice`), the size gate (`scripts/rrd_check.py
-gate`), versions in pages, the embed or the no-host video, and the public share (Hugging Face and an app.rerun.io
+gate`), versions in pages, the embed (host) or the video (no host), and the public share (Hugging Face and an app.rerun.io
 link). Browser checks of the result: [references/web.md](references/web.md).
 
-**Done when** `rrd_check.py gate` passes (or prints an `--allow-large` reason), the slice check passes, and the
-embed or the no-host video passes the browser checks at the four check sizes; for a public share, the user has the
-checked file, the `hf upload` command and the link.
+**Done when** `rrd_check.py gate` passes (or prints an `--allow-large` reason), the slice check passes for every
+slice you made, and the page passes the browser checks of [references/web.md](references/web.md) for its medium at the
+four check sizes; for a public share, the user has the checked file, the `hf upload` command and the link.
 
 ### 5. Record the evidence
 
