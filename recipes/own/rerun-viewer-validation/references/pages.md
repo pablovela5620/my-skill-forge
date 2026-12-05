@@ -1,12 +1,14 @@
 # Rerun recordings in pages and public shares
 
 The single source for Rerun media outside the viewer: the source, the medium, the budget, the slice, versions, the
-embed and the public share. The `html-artifacts` skill owns the page itself and points here. Design and measurements:
-`https://artifacts.ilish-ruler.ts.net/rerun-embed/plan/`.
+embed and the public share. The `html-artifacts` skill owns the page itself and points here.
+
+Your publishing doc (SKILL.md) names your host. With no host, follow the No host row.
 
 | Destination | Host | Opens with | Follow |
 |---|---|---|---|
-| Private page | NAS, served by the artifact host | `embed.js` (`.rrd` and `.rbl` side by side) | Source, Medium, Budget, Slice, The embed |
+| Private page | The host of your publishing doc | `embed.js` (`.rrd` and `.rbl` side by side) | Source, Medium, Budget, Slice, The embed |
+| Page with no host | A local server | A plain `<video poster>` | Source, Medium, Budget, No host |
 | Public link | A Hugging Face dataset | `app.rerun.io/version/<v>/index.html?url=` (one `+rbl.rrd`) | Source, Budget, Slice, Public share |
 | Both | Both | Both | Export and slice once; the page takes the slice and `.rbl`, the link the joined file |
 
@@ -46,18 +48,19 @@ with the same application id.
 | Data to explore: 3D, values, many entities | Video or still, with the viewer one tap away | Always; the slice by default |
 | A private or restricted dataset | Counts and public or synthetic samples only | No |
 
-A video always comes with the viewer: same poster, same recording. The page never starts a viewer by itself.
+On a host, a video always comes with the viewer: same poster, same recording. With no host, the figure is the still
+or the video alone. The page never starts a viewer by itself.
 
 ## Budget: size for 10 Mbps
 
-Pablo reads pages on 1 Gbps at home and on about 10 Mbps outside (iPad, phone). iOS Safari and Chrome on iOS have no
+Readers open pages on fast home links and on about 10 Mbps outside (iPad, phone). iOS Safari and Chrome on iOS have no
 `navigator.connection` and no Save-Data, so a page cannot detect a slow link: size every default for 10 Mbps.
 
 | Item | Budget | At 10 Mbps | Loads |
 |---|---|---|---|
 | Poster | 150 KB | 0.1 s | with the page |
 | Video loop (AV1; H.264 fallback) | 2 MB | 1.6 s | on screen (`preload="none"`) |
-| Viewer wasm (first viewer per visit) | today 70 MB, no compression (56.7 s measured) | | on tap |
+| Viewer wasm (first viewer per visit) | 70 MB raw (56.7 s measured); 10.9 MB as brotli (Hosting facts) | | on tap |
 | "Open viewer": the slice | 25 MB | 20 s | on tap |
 | "Full recording" | 300 MB | 4 min | on tap; its size on the button |
 
@@ -111,8 +114,8 @@ python scripts/rrd_check.py slice --full run.rrd --slice run.slice.rrd
 
 ## The embed
 
-The shared viewer and `embed.js` on the NAS; never a viewer copy in a project folder. Markup, attributes and
-behaviour: `~/agent-fleet/config/html-artifacts/README.md`. In short:
+Use the shared viewer and `embed.js` on the host of your publishing doc; never a viewer copy in a project folder.
+Markup, attributes and behaviour: the `embed.js` docs that your publishing doc points to. In short:
 
 ```html
 <link rel="stylesheet" href="/rerun-viewer/embed.css">
@@ -134,17 +137,41 @@ python scripts/rrd_to_video.py --rrd run.rrd --rbl run.rbl --embed site/run --re
 Output: `run.av1.mp4` (SVT-AV1, screen content), `run.h264.mp4` (960 px) and `run.poster.jpg`. A 4 s window gives
 60 frames at real speed: 0.6 MB AV1, 0.3 MB H.264, 0.14 MB poster on the metrictrail recording.
 
+## No host: video and poster
+
+With no host, the page holds a plain `<video poster>` and nothing from the embed. Put the video set and the poster
+from `rrd_to_video.py --embed` (above) next to the page:
+
+```html
+<figure>
+  <video data-autoplay muted loop playsinline preload="none" poster="run.poster.jpg">
+    <source src="run.av1.mp4" type='video/mp4; codecs="av01.0.05M.08"'>
+    <source src="run.h264.mp4" type="video/mp4">
+  </video>
+  <figcaption>One line on what to look at.</figcaption>
+</figure>
+```
+
+- `preload="none"` keeps video bytes off the wire until play, Save-Data included. In an `html-artifacts` page, its
+  `motion.js` plays `data-autoplay` videos (`references/animated-diagrams.md`, the video panel); a page without it
+  adds `controls`, so the reader can play the video.
+- Gate the poster and the video only: `rrd_check.py gate --poster run.poster.jpg --video run.av1.mp4 run.h264.mp4`.
+- Serve the page from the local server of the `html-artifacts` skill (`references/publishing.md`, Local fallback).
+
+**Done when** the gate passes and the page passes the no-host video checks of [web.md](web.md) on its local URL.
+
 ## Public share: Hugging Face and an app.rerun.io link
 
 A public share is one `<name>+rbl.rrd` (the `+rbl` says the blueprint is inside) in a public Hugging Face dataset,
 opened by a link to the hosted viewer. Hugging Face answers with `Access-Control-Allow-Origin: *`, so app.rerun.io can
 fetch the file.
 
-- **Public data only.** Pablo approves each upload: prepare the file and the exact `hf upload` command, then ask.
-  Private and restricted datasets (every `bhuman-*` dataset, agent traces) stay private, slices included.
-- **Public URLs only in the link.** The app build sends the page URL, `?url=` included, to `tel.rerun.io`. A tailnet
-  URL also fails there (no CORS for app.rerun.io, Chrome's Local Network Access prompt), so check the file on the
-  artifact host's own viewer before the upload.
+- **Public data only.** The user approves each upload: prepare the file and the exact `hf upload` command, then ask.
+  Private and restricted datasets (agent traces, and every dataset your publishing doc lists) stay private, slices
+  included.
+- **Public URLs only in the link.** The app build sends the page URL, `?url=` included, to `tel.rerun.io`. A
+  private-network URL also fails there (no CORS for app.rerun.io, Chrome's Local Network Access prompt), so check the
+  file in your own web viewer before the upload (step 3).
 
 1. **Slice and gate** as for a page (Slice; the joined file has the 25 MB slice budget). A whole recording under
    25 MB needs no slice.
@@ -161,9 +188,12 @@ fetch the file.
    ```
 
 3. **Check before the upload.** A still of the joined file with no `.rbl` (`scripts/stills.py --rrd <name>+rbl.rrd`),
-   then the file on the artifact host, in GPU Chrome ([web.md](web.md)): copy it to a NAS folder and open
-   `https://artifacts.ilish-ruler.ts.net/rerun-viewer/<v>/index.html?url=<percent-encoded artifact URL>`.
-4. **Ask, upload, link.** The command for Pablo:
+   then the file in a web viewer of version `<v>`, in GPU Chrome ([web.md](web.md)). On a host: copy the file to a
+   folder on the host and open `<host>/rerun-viewer/<v>/index.html?url=<percent-encoded file URL>` (publishing doc).
+   With no host, serve the file and a web viewer from a rerun binary of version `<v>`:
+   `rerun --serve-web --bind 127.0.0.1 --web-viewer-port 0 --port 0 <name>+rbl.rrd > serve.log 2>&1 & echo $! > serve.pid`,
+   open the `connect at` URL in `serve.log`, then `kill $(cat serve.pid)` and confirm with `ps -p`.
+4. **Ask, upload, link.** The command for the user:
 
    ```sh
    hf upload <user>/<dataset> <name>+rbl.rrd <name>+rbl.rrd --repo-type dataset
@@ -173,31 +203,30 @@ fetch the file.
    `https://huggingface.co/datasets/<user>/<dataset>/resolve/main/<name>+rbl.rrd` (`+` becomes `%2B`); `<v>` is the
    writer version or newer. To fix a file, upload it again under the same name; the link stays.
 
-**Done when** the still and the artifact-host viewer show the blueprint's layout with data and video pixels, the
-cursor wraps at the clip's end, the console has only the expected noise ([web.md](web.md)), the gate passes, and
-Pablo has the file, the command and the link. After his approval and the upload, the app.rerun.io link passes the same
+**Done when** the still and the web viewer of step 3 show the blueprint's layout with data and video pixels, the
+cursor wraps at the clip's end, the console has only the expected noise ([web.md](web.md)), the gate passes, and the
+user has the file, the command and the link. After their approval and the upload, the app.rerun.io link passes the same
 browser check.
 
 ## Hosting facts
 
-- Pages, the viewer and `.rrd` files share one origin, the artifact host `https://artifacts.ilish-ruler.ts.net/`
-  (Caddy on Conductor, published by Docktail; agent-fleet `config/docker/html-artifacts/`): no CORS needed, and
-  everything works on the tailnet with no internet.
-- It serves each wasm's precompressed brotli file (`brotli --quality=11`, Rerun's method: 70 MB npm wasm → 10.9 MB,
-  101 MB gsplat → 15.4 MB) with `Content-Encoding: br`. `scripts/rerun_viewer_install.py` in agent-fleet writes the
-  `.br` files and lists custom builds in `versions.json`.
-- The old origin `https://pablos-4800gt.ilish-ruler.ts.net:8768/` (Tailscale Serve path mode) still serves old links,
-  with no brotli and no CORS.
+Your publishing doc gives the facts of your host. These hold on every host:
+
+- Keep pages, the shared viewer and `.rrd` files on one origin: then no CORS is needed.
+- Expect `Content-Encoding: br` on the viewer wasm: the host serves each wasm's precompressed brotli file
+  (`brotli --quality=11`, Rerun's method: 70 MB npm wasm → 10.9 MB, 101 MB gsplat → 15.4 MB). Without it the first
+  viewer costs about 57 s at 10 Mbps.
 - `embed.js` uses the npm build (`/rerun-viewer/<v>/npm/`), which sends no analytics. The app build
   (`/rerun-viewer/<v>/`, the "Open full screen" target) posts analytics to `tel.rerun.io`, checks GitHub for updates
   and loads Google Fonts.
 - Public pages: jsDelivr refuses the 0.42 npm wasm (403, over 50 MB); unpkg serves it (gzip, 17.7 MB).
-- Another origin that must open NAS files (`rerun.io/viewer`, a Gradio app): `rerun server -d <dir>
+- Another origin that must open your files (`rerun.io/viewer`, a Gradio app): `rerun server -d <dir>
   --cors-allow-origin <origin>` (catalog; segment URLs take `#when=`), `rerun --serve-web` or `--serve-grpc
-  --cors-allow-origin <origin>` for live streams, or the artifact host, which already allows `https://*.ilish-ruler.ts.net` origins. A public page fetching tailnet addresses meets Chrome's Local Network Access prompt; in headless runs the
-  request stays pending.
-- Catalog URLs (`rerun+http://`) in a page need `rerun server --cors-allow-origin <page origin>`, TLS through
-  `tailscale serve`, and a long keep-alive; dataset ids change on every server restart, so put no catalog URL in a
+  --cors-allow-origin <origin>` for live streams, or a host that sends CORS to that origin (your publishing doc says
+  which origins get it). A public page fetching private-network addresses meets Chrome's Local Network Access prompt;
+  in headless runs the request stays pending.
+- Catalog URLs (`rerun+http://`) in a page need `rerun server --cors-allow-origin <page origin>`, TLS in front of the
+  server (a TLS proxy), and a long keep-alive; dataset ids change on every server restart, so put no catalog URL in a
   permanent page.
 
 ### What the 0.42 viewer URL takes

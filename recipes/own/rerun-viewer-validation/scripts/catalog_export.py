@@ -45,7 +45,7 @@ def main() -> None:
     parser.add_argument("--app-id", default=None, help="application id of both files (default: the dataset name)")
     args = parser.parse_args()
 
-    os.environ.setdefault("RERUN_INSECURE_SKIP_HOST_CHECK", "1")  # plain-http catalog servers on the tailnet
+    os.environ.setdefault("RERUN_INSECURE_SKIP_HOST_CHECK", "1")  # plain-http catalog servers on a private network
     from rerun.catalog import CatalogClient
 
     dataset = CatalogClient(args.catalog).get_dataset(name=args.dataset)

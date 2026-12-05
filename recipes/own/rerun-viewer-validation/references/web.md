@@ -5,29 +5,28 @@ browser.
 
 ## Check sizes and GPU Chrome
 
-Check every page with an embedded viewer at 1400 px (desktop), 1133x744 and
+Check every page with a recording at 1400 px (desktop), 1133x744 and
 744x1133 (iPad mini) and 390 px (phone): no horizontal scroll, readable panel
 titles, the viewer fits its box (full-screen apps: no page scroll), touch
 targets of 44 px or more. Keep layouts fluid from 700 to 1200 px.
 
-On a host with an NVIDIA GPU, start headed Chrome on a private Xvfb display
+On a machine with an NVIDIA GPU, start headed Chrome on a private Xvfb display
 with this skill's `scripts/gpu_chrome.sh <profile> 1400x1000 <port>` (it
 prints `PID`, `XVFB_PID`, `CDP`; stop both by PID). Prove the GPU before you
 trust a screenshot: `chrome://gpu` must show WebGPU and WebGL "Hardware
 accelerated" and a Dawn "Vulkan backend - NVIDIA" adapter, and a page's
 `navigator.gpu.requestAdapter()` must not be a fallback adapter. Then drive
 the page with `playwright-cli attach --cdp=<cdp>` or `playwright-core`
-`connectOverCDP`. Never use display `:1` (Pablo's desktop) or port 9876
-(Rerun's default). Give your Chrome its own CDP port and check that the port is
+`connectOverCDP`. Keep off a display a person uses (`:0` and `:1` on a
+desktop host) and off port 9876 (Rerun's default). Give your Chrome its own CDP port and check that the port is
 yours before you attach: another session's Chrome on the same port takes your
 screenshots. In the sandbox, Chrome cannot reach the GPU: run it outside.
 Headless Chromium (Playwright's default) shows embed videos as black: check
 videos in GPU Chrome.
 
 For the Safari engine (iPad, iPhone: every iOS browser is WebKit), run
-Playwright WebKit on a tailnet Mac (`pablos-mac-mini` has it under
-`~/.pixi/envs/playwright-cli`) against the published URL. It has no
-`navigator.connection`, like iOS.
+Playwright WebKit on a Mac against the published URL; your publishing doc
+may name a Mac that has it. It has no `navigator.connection`, like iOS.
 
 Pass for each embed: the video plays and shows data; the network log (CDP
 `Network` events) has no `.rrd`/`.rbl` GET, `npm/` script or wasm before the
@@ -36,10 +35,13 @@ loaded (AV1 in Chrome); click "Open live viewer", poll `get_state()` until
 `loading` is empty, screenshot the stage and look at it (data visible, not an
 empty view), and read the console (only egui "viewport command" warnings are
 expected). Once more with low data: `Network.emulateNetworkConditions`
-(3G-like) plus `saveData` true; pass = no autoplay, no video bytes, one
+(3G-like) plus `Emulation.setDataSaverOverride` true; pass = no autoplay, no video bytes, one
 confirm before the live viewer. In normal mode, videos below the fold load
 no bytes until they scroll into view (`preload="none"`). Bound each `get_state()` call with a timeout; a call on a viewer
 that is stopping can hang.
+
+Pass for a no-host video (pages.md, No host): the poster shows, the AV1 source plays and shows data, the network log
+has no request that leaves the page's origin, and with low data (as above) there is no autoplay and no video bytes.
 
 Expected console noise, nothing else: egui `Unhandled egui viewport command`
 warnings (Decorations, Transparent, RequestUserAttention); traces also report
@@ -49,16 +51,18 @@ was requested` on some 0.42 starts. Every page carries
 warning or error fails the check.
 
 Never open pages through `file://` (Playwright blocks it, and the viewer
-needs HTTP). Serve the folder with `python -m http.server --bind 127.0.0.1
-<free port>`, or check the published NAS URL. Use the global `playwright-cli`
+needs HTTP). Check the page at its live URL: on the host of your publishing
+doc, or, with no host, from the local server of the `html-artifacts` skill
+(`references/publishing.md`, Local fallback). Use the global `playwright-cli`
 or `connectOverCDP` to GPU Chrome; do not add Playwright to a project env
 just to validate.
 
 ## The 0.42 JS API
 
 `@rerun-io/web-viewer` 0.42 names are snake_case (`start`, `open`, `close`, `get_state`, `set_time`, `set_location`,
-`stop`); newer docs show camelCase. Pass `check_for_updates_on_startup: false` (the GitHub check returns 403 on the
-tailnet). The viewer sets inline styles on the parent element it gets: give it an inner element that fills your box.
+`stop`); newer docs show camelCase. Pass `check_for_updates_on_startup: false`: the update check can fail (403
+offline or on a private network), and its console error fails the console
+check. The viewer sets inline styles on the parent element it gets: give it an inner element that fills your box.
 Set the time with `viewer.set_time({ timeline, sequence | duration_nanos | timestamp_nanos, play_state: "paused" })`
 after `get_state().loading` is empty: a blueprint with a time panel sets the cursor when it loads. Bound every
 `get_state()` call with a timeout; a call on a viewer that is stopping can hang. WASM allocation fails near 2 GiB

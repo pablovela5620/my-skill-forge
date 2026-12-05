@@ -20,6 +20,9 @@ skill.
   export became `scripts/catalog_export.py`, the Hugging Face upload and app.rerun.io link became the "Public share"
   section of `references/pages.md`. Its join and trim script was dropped: `rrd split`, `rrd_check.py restore` and
   `rrd merge` do the same on 0.42.
+- 0.44.0 build 2 made hosting general, like `html-artifacts` 0.0.8: hosts, people and paths of one setup live in the
+  publishing doc that the user's agent rules point to (the fleet's is agent-fleet `docs/html-artifacts-publishing.md`),
+  and a page with no host shows a plain `<video poster>`. A recipe test fails the build if those names come back.
 
 ## Open investigations
 

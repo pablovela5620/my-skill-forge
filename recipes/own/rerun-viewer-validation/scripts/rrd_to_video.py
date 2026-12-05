@@ -8,7 +8,8 @@ across --start..--end. Nothing is logged into the recording.
 Outputs:
   --out sweep.mp4     one H.264 MP4 (CRF 20), for reports and PRs.
   --embed site/run    run.av1.mp4 (SVT-AV1, screen content, keyframe every 2 s), run.h264.mp4
-                      (960 px fallback) and run.poster.jpg: the video set for a NAS embed.js figure.
+                      (960 px fallback) and run.poster.jpg: the video set for an embed.js figure, or for
+                      a plain <video poster> on a page with no host.
 
 --rbl applies a blueprint after the recording has loaded and waits until its views appear. Local
 files are served over 127.0.0.1 HTTP: the native viewer registers a local .rrd with its Viewer
