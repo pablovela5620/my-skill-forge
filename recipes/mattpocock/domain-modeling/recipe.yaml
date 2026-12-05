@@ -3,10 +3,10 @@ context:
   upstream_path: skills/engineering/domain-modeling
 package:
   name: agent-skill-${{ skill }}
-  version: "0.0.2"
+  version: "0.0.3"
 source:
   git: https://github.com/mattpocock/skills
-  rev: 2b7ab8c9471fad3fca0a9c0c9e1f52153408172b
+  rev: 64dedfb8f9e7fa11ecdac4d0a3d11f26feabb390
 build:
   number: 0
   noarch: generic
