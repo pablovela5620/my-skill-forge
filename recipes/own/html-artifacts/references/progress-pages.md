@@ -8,7 +8,7 @@ visible words, 13 images and no diagram). The bundled renderer always draws the 
 
 - A task that runs overnight or for more than about an hour, or one you delegate to workers.
 - Start it with the plan: the goal, the target metric and the stages exist before the first result does.
-- One stable URL per task: `/<project>/progress/<task>.html` on the NAS ([nas-publishing.md](nas-publishing.md)).
+- One stable URL per task: `/<project>/progress/<task>.html` on the host ([publishing.md](publishing.md)).
 
 ## The state file
 
@@ -60,6 +60,6 @@ the newest evidence per stage; the newest 12 events, older ones folded. A finish
 - Update at each stage change and at each meaningful result (a new measurement, a picture that shows progress or a
   failure, a decision, a new ask), and at least every 15 minutes while the task runs, so the badge's time is never
   older than that. A quiet interval still gets an update: the current stage and what is running now.
-- After each update: render, publish, and run the live-content check ([nas-publishing.md](nas-publishing.md)).
+- After each update: render, publish, and run the live-content check ([publishing.md](publishing.md)).
 - Raise a "needs you" item as soon as you are blocked on the user, and clear it when answered.
 - When the task ends: `finish`, render, publish, then `check-artifact.mjs --final <url>`.

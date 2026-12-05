@@ -1,9 +1,9 @@
 # Visual-first pages: figures, Rerun pictures, drawn charts, icons
 
-Read this for any explainer, guide, report or deep dive that teaches how something works. Pablo's bar (2026-11-22):
-"visual guides are way, way better ... no weird giant blocks of text", and use the Rerun viewer "as often as it can when
-it makes sense to"; when it does not (sizes, byte layouts, counts), "make a good judgment call". A page that passed on
-accurate text but looked like a wall of prose was sent back: accuracy is not enough, look at the pixels.
+Read this for any explainer, guide, report or deep dive that teaches how something works. The bar: a visual guide
+beats prose, with no giant blocks of text. Use the Rerun viewer as often as it makes sense; where it does not (sizes,
+byte layouts, counts), make a judgment call for a drawn figure. A page that passed on accurate text but looked like a
+wall of prose was sent back: accuracy is not enough, look at the pixels.
 
 ## Page rules
 
@@ -14,8 +14,8 @@ accurate text but looked like a wall of prose was sent back: accuracy is not eno
 - **End product first.** The first section shows the result as a real capture (the output, the run, the rendered page).
 - **Figure first.** Every section opens with its picture (a flow, a Rerun capture, a drawn figure); the text follows.
 - **Results rows show all the evidence** they hold, visible, as a gallery or grid: every scene, view, host, comparison
-  and failure. One sample per section with the rest folded reads as less work and less proof (Pablo, 2026-11-23, on a
-  rebuild that showed 10 of the original report's 48 pictures).
+  and failure. One sample per section with the rest folded reads as less work and less proof: a rebuild that showed
+  10 of the original report's 48 pictures was sent back.
 - **Visible prose budget.** No visible paragraph longer than about three lines; a package or topic page under about 1,000
   visible words (the model page had 23 figures for 808 words). Measure it: count words outside `<details>`, `<svg>`,
   `<table>`, `<pre>` and `<figcaption>`, and strip nested `<svg>` from the innermost out (icons inside a flow SVG
@@ -41,7 +41,7 @@ accurate text but looked like a wall of prose was sent back: accuracy is not eno
   meshes, cameras and poses, time series (with axes, ticks, legend), recordings and catalog views. Shoot from existing
   `.rrd` files and catalogs first; prefer them to new GPU runs.
 - **A process over time gets a video of the whole timeline**, not one still: a sweep of the recording (the embed video
-  of [nas-publishing.md](nas-publishing.md)), with stills only for the moments the text points at.
+  of the `rerun-viewer-validation` skill), with stills only for the moments the text points at.
 - **Drawn figure (inline SVG or HTML)** when Rerun is the wrong tool: sizes and byte layouts, counts and timings,
   before/after comparisons, data-structure layouts, role or registry grids, schematics, pipelines of concepts.
 - **Never** matplotlib, stock images, decorative pictures, or a figure that restates the text without data.

@@ -9,12 +9,13 @@ node <skill-dir>/scripts/check-artifact.mjs page.html|https://… [--out DIR] \
   [--sizes 1400x1000,1133x744,744x1133,390x844] [--scenes "section[id]"] [--wait 900] [--steps steps.js] [--final] [--full]
 ```
 
-`node` and `playwright-cli` come from the fleet manifest. For each size (default: the four fleet check sizes) the checker:
+`node` and `playwright-cli` must be on PATH. For each size (default: the four check sizes in
+[publishing.md](publishing.md)) the checker:
 
 1. Opens a fresh playwright-cli session (a reused one can scroll back to an element it clicked before).
 2. Loads the page. A local file is served from its folder at `http://artifact.local/` through `page.route`
    (playwright-cli blocks `file://`), so relative `media/` files load and no HTTP server runs; absolute paths outside the
-   folder 404. Check a published page by its `https://` URL instead: then absolute paths such as the shared Rerun viewer
+   folder 404. Check a published page by its live URL instead: then absolute paths such as the shared Rerun viewer
    (`/rerun-viewer/embed.js`) resolve as they do for readers.
 3. Turns off smooth scrolling, jumps to each scene (`section[id]` by default), waits, saves `<W>x<H>-<id>.png`.
 4. Runs the steps file, if any.

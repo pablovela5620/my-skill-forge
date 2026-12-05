@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Check an HTML artifact in a real browser through playwright-cli, at the fleet check sizes.
+// Check an HTML artifact in a real browser through playwright-cli, at the four check sizes.
 //
 // For each size it opens a fresh session and serves the page's folder at
 // http://artifact.local/ with page.route (playwright-cli blocks file://, and no
@@ -19,8 +19,9 @@
 // titles not mono, italic text, box shadows, gradients. Notes do not fail the check; read them.
 // --full also saves each scene whole (<size>-<id>-full.png), including the part below the fold.
 //
-// A published page (an https:// URL) is checked as served, so absolute paths such as the shared Rerun viewer
-// (/rerun-viewer/embed.js) resolve; a local file is served from its folder and absolute paths outside it 404.
+// A published page (an http:// or https:// URL, a local server included) is checked as served, so absolute paths
+// such as the shared Rerun viewer (/rerun-viewer/embed.js) resolve; a local file is served from its folder and
+// absolute paths outside it 404.
 // It also fails on visible buttons, summaries, inputs and selects smaller than 44 x 44 px (touch targets), and on any
 // visible link or control whose centre is covered by a fixed, sticky or absolute layer of another element.
 //
@@ -36,7 +37,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 
-// The fleet check sizes: desktop, iPad mini landscape and portrait, phone.
+// The four check sizes: desktop, iPad mini landscape and portrait, phone.
 const SIZES = [[1400, 1000], [1133, 744], [744, 1133], [390, 844]];
 
 function parseArgs(argv) {
