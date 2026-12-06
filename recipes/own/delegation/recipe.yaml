@@ -3,7 +3,7 @@ context:
 
 package:
   name: agent-skill-${{ skill }}
-  version: "0.0.16"
+  version: "0.0.17"
 
 build:
   number: 0
@@ -13,12 +13,14 @@ build:
     - mkdir -p $PREFIX/share/agent-skills/${{ skill }}/references
     - cp $RECIPE_DIR/SKILL.md $PREFIX/share/agent-skills/${{ skill }}/SKILL.md
     - cp $RECIPE_DIR/references/codex.md $PREFIX/share/agent-skills/${{ skill }}/references/codex.md
+    - cp $RECIPE_DIR/references/neon.md $PREFIX/share/agent-skills/${{ skill }}/references/neon.md
 
 tests:
   - package_contents:
       files:
         - share/agent-skills/${{ skill }}/SKILL.md
         - share/agent-skills/${{ skill }}/references/codex.md
+        - share/agent-skills/${{ skill }}/references/neon.md
       strict: true
   - script:
       - agentskills read-properties $CONDA_PREFIX/share/agent-skills/${{ skill }}
