@@ -14,8 +14,9 @@ own delegation instructions and native tools instead.
 
 Keep small or tightly coupled work in the current Claude session. Delegate work
 that benefits from separation, specialization, or parallel execution. Claude
-workers (Opus, Fable) do the work; Codex does only the two jobs it does better
-here, computer use and independent review:
+workers (Opus, Fable) do the work; Codex and Neon do only the jobs they do
+better here (Codex: computer use and independent review; Neon: optimization
+advice):
 
 | Work | Worker |
 |---|---|
@@ -23,6 +24,7 @@ here, computer use and independent review:
 | Ambiguous architecture, user-facing judgment, or synthesis | Fable or Opus |
 | Native app or desktop computer use | Codex, GPT-6.1 Sol at low effort |
 | Independent review of Claude-authored work | Codex: a different runtime from the author |
+| Optimization, speed hill-climbing, or performance ideas | Neon (Gemini 4 Neon) as advisor; Opus implements and measures |
 
 Launch Opus with `model: opus` and Fable with `model: inherit`, at their
 default effort. Opus 5.5 defaults to `medium`, which matches or beats Opus 5 at
@@ -44,6 +46,9 @@ outrank cost: when the first worker misses the bar, escalate to a stronger one.
   [`references/codex.md`](references/codex.md) completely and follow its
   account selection, mode rules, and dispatch. Paseo owns the worker's
   lifetime.
+- Launch Neon advisors through Paseo in `full-access` mode, set at launch;
+  this exception is for Neon only. Before launching, read
+  [`references/neon.md`](references/neon.md) completely.
 - Give parallel editing workers separate worktrees.
 - Launch the primary requested work before optional supporting research.
 - Brief every unattended worker with its completion condition up front, and
