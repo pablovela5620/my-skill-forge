@@ -27,6 +27,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # cua-driver is release-paired with ai-demos; see its PROMPT.md.
           - skill: paseo
             strategy: git-main
           - skill: paseo-help
