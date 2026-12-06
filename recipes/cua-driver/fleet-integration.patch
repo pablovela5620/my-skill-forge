@@ -1,0 +1,32 @@
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -33,6 +33,29 @@
+ 
+ Operate one exact target, observe it narrowly, act by element, and verify the user's postcondition at checkpoints.
+ 
++## On this fleet (read first)
++
++The fleet installs `cua-driver` and this skill together, at one release, from
++the agent-fleet manifest. That replaces every install, update, `skills` and
++`connect` step in this pack and in README.md. Check the installation with
++`--version`, `doctor`, `status` and `describe`, and ask the human when a task
++needs a newer release.
++
++- **Transport.** Use the fleet's stdio MCP server (`cua-driver mcp`) or the
++  CLI. The fleet launcher turns telemetry and update checks off and clears the
++  HTTP listener variables; keep MCP on stdio.
++- **Linux target.** When the caller has no display, the launcher imports
++  `DISPLAY`, `XAUTHORITY` (a path) and the session bus from the user's systemd
++  manager. A remote-desktop login can run its own virtual display: before the
++  first input, confirm with the human that `DISPLAY` is the screen they watch.
++- **Locked screen.** On GNOME X11 the driver accepts input while the screen is
++  locked (upstream issue 8297). Before input, run
++  `gdbus call --session --dest org.gnome.ScreenSaver --object-path /org/gnome/ScreenSaver --method org.gnome.ScreenSaver.GetActive`;
++  on `(true,)`, stop and tell the human.
++- **One controller.** One agent drives a desktop at a time. Foreground
++  delivery takes over the human's screen: use it only when the human allows it
++  in this task.
++
+ ## Efficient loop
+ 
+ The MCP server instructions carry the same rules, so they apply even when this file is not opened.

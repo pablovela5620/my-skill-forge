@@ -1,0 +1,59 @@
+context:
+  version: "0.73.1"
+  skill: cua-driver
+
+package:
+  name: agent-skill-${{ skill }}
+  version: ${{ version }}
+
+source:
+  # The release's skill pack holds libs/cua-driver/rust/Skills/cua-driver/ at
+  # tag cua-driver-rs-v0.73.1, byte for byte, without the monorepo.
+  - url: https://github.com/trycua/cua/releases/download/cua-driver-rs-v${{ version }}/cua-driver-rs-v${{ version }}-skills.tar.gz
+    sha256: 289a39815be0e74372c2fdba5d2c845d803a4871dccdf0e6449ad770b5bddb60
+    target_directory: skill
+    patches:
+      - fleet-integration.patch
+  - url: https://raw.githubusercontent.com/trycua/cua/cua-driver-rs-v${{ version }}/LICENSE.md
+    sha256: c0779290c1d4783169aa3dbfb55feb505e563ef8a004bbf55298ceffcfbda8d9
+
+build:
+  number: 0
+  noarch: generic
+  script:
+    - mkdir -p $PREFIX/share/agent-skills/${{ skill }}
+    - cp -R skill/* $PREFIX/share/agent-skills/${{ skill }}/
+
+requirements:
+  run_constraints:
+    - cua-driver ==${{ version }}
+
+tests:
+  - package_contents:
+      files:
+        - share/agent-skills/${{ skill }}/SKILL.md
+        - share/agent-skills/${{ skill }}/BROWSER.md
+        - share/agent-skills/${{ skill }}/EMBEDDING.md
+        - share/agent-skills/${{ skill }}/LINUX.md
+        - share/agent-skills/${{ skill }}/MACOS.md
+        - share/agent-skills/${{ skill }}/README.md
+        - share/agent-skills/${{ skill }}/RECORDING.md
+        - share/agent-skills/${{ skill }}/RUNTIME.md
+        - share/agent-skills/${{ skill }}/VISUAL.md
+        - share/agent-skills/${{ skill }}/WINDOWS.md
+        - share/agent-skills/${{ skill }}/WORKFLOW.md
+      strict: true
+  - script:
+      - agentskills read-properties $CONDA_PREFIX/share/agent-skills/${{ skill }} > /dev/null
+      - grep -q -- "On this fleet" $CONDA_PREFIX/share/agent-skills/${{ skill }}/SKILL.md
+    requirements:
+      run:
+        - skills-ref
+
+about:
+  summary: Cua's official skill for driving native desktop apps with the cua-driver CLI and MCP server, with fleet rules
+  homepage: https://github.com/trycua/cua/tree/main/libs/cua-driver/rust/Skills/cua-driver
+  repository: https://github.com/trycua/cua
+  documentation: https://cua.ai/docs/cua-driver
+  license: MIT
+  license_file: LICENSE.md
