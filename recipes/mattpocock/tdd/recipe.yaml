@@ -3,10 +3,10 @@ context:
   upstream_path: skills/engineering/tdd
 package:
   name: agent-skill-${{ skill }}
-  version: "0.0.5"
+  version: "0.0.6"
 source:
   git: https://github.com/mattpocock/skills
-  rev: 3f599139104dfceabc7754eeb91319802f85e042
+  rev: 5bcbabacf49c8158152a05ce361e0b5b846dd888
 build:
   number: 0
   noarch: generic
