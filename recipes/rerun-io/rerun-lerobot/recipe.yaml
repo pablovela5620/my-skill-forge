@@ -4,11 +4,11 @@ context:
 
 package:
   name: agent-skill-${{ skill }}
-  version: "0.0.2"
+  version: "0.0.3"
 
 source:
   git: https://github.com/rerun-io/rerun
-  rev: 98e77cdd03612c8a2ec82034bb23da9d8b9e421f
+  rev: 535880a32999aea1e656194c68c0b1e0d9c33d7f
 
 build:
   number: 0
