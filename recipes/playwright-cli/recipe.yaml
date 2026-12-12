@@ -2,10 +2,10 @@ context:
   skill: playwright-cli
 package:
   name: agent-skill-${{ skill }}
-  version: "0.0.6"
+  version: "0.0.7"
 source:
   git: https://github.com/microsoft/playwright-cli
-  rev: dc5f4d5616ab5a28ded12fd7101a4d49bd59a820
+  rev: 9d4d8e9a9070b2cb3438e64477b2f2674f52bce0
 build:
   number: 0
   noarch: generic
