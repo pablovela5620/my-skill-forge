@@ -3,10 +3,10 @@ context:
   upstream_path: skills/hf-cli/SKILL.md
 package:
   name: agent-skill-${{ skill }}
-  version: "0.0.4"
+  version: "0.0.5"
 source:
   git: https://github.com/huggingface/skills
-  rev: 25910b3d0ba31a2ba102f901cdc9e008c278a69c
+  rev: b6c2970abe68217cdca8236c92c1cb82cbb1b0c7
 build:
   number: 0
   noarch: generic
