@@ -60,7 +60,7 @@ doc may name one.
 | Stills at chosen times | `scripts/stills.py --rrd run.rrd [--rbl run.rbl] --timeline t --at 12s --at 14s --out-dir shots/` |
 | A video or a sweep | `scripts/rrd_to_video.py --rrd run.rrd --out sweep.mp4` (report) or `--embed <dir>/run` (page set) |
 | UI state: clicks, panels, selection | the viewer MCP: [references/mcp.md](references/mcp.md) |
-| Proof inside a Python script | `rerun.experimental.ViewerClient`: `spawn(headless=True, executable_path=…)`, `open`, `set_time`, `save_screenshot` |
+| Proof inside a Python script | `rr.Viewer` (0.46; `rerun.experimental.ViewerClient` before): `spawn(headless=True, port=<free>, executable_path=…)`, `open`, `set_time(timeline, duration=…, recording=…)`, `save_screenshot` |
 
 A page set for one 4 s window, with its poster:
 
@@ -107,7 +107,7 @@ recording path and size, timeline and range, `TIMING` lines, and pass or fail pe
   (`ss -ltnp`) that nothing you started still listens. Stop processes by PID; shared catalog servers are also named
   `rerun`.
 - **One viewer, one capture.** A port that already answers belongs to someone else; claim a new one.
-- **Settle with a real condition.** `wait_for` takes a filter observed in `widget_tree`, or `min_steps`, with a
+- **Settle with a real condition.** `ui_wait_for` takes a filter observed in `ui_widget_tree`, or `min_steps`, with a
   `timeout_secs` that fits the scene. For a plain pause, use `min_steps`.
 - **Look at the picture.** A moved playhead or `ok: true` proves nothing about decoded video; nonblank, changing
   pixels do.

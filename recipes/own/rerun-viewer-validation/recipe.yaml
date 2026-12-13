@@ -4,10 +4,10 @@ context:
 package:
   name: agent-skill-${{ skill }}
   # Match the Rerun release targeted by this skill; use build bumps for skill revisions.
-  version: "0.44.0"
+  version: "0.46.1"
 
 build:
-  number: 2
+  number: 0
   noarch: generic
   script:
     - mkdir -p $PREFIX/share/agent-skills/${{ skill }}/agents

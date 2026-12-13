@@ -22,7 +22,9 @@ from urllib.parse import unquote, urlparse
 
 def default_blueprint(dataset: object) -> Path:
     """Local path of the dataset's default blueprint, from its file:// storage URL."""
-    blueprint_id: str | None = dataset.default_blueprint()
+    default = dataset.default_blueprint()
+    # 0.46 returns a RegisteredBlueprint; older SDKs return its id as a string.
+    blueprint_id: str | None = getattr(default, "id", default)
     blueprints = dataset.blueprint_dataset()
     if not blueprint_id or blueprints is None:
         sys.exit("the dataset has no default blueprint; pass --blueprint <file.rbl>")
