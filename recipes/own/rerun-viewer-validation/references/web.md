@@ -57,15 +57,17 @@ doc, or, with no host, from the local server of the `html-artifacts` skill
 or `connectOverCDP` to GPU Chrome; do not add Playwright to a project env
 just to validate.
 
-## The 0.42 JS API
+## The JS API
 
-`@rerun-io/web-viewer` 0.42 names are snake_case (`start`, `open`, `close`, `get_state`, `set_time`, `set_location`,
-`stop`); newer docs show camelCase. Pass `check_for_updates_on_startup: false`: the update check can fail (403
+`@rerun-io/web-viewer` names are camelCase from 0.43 (`start`, `open`, `close`, `getState`, `setTime`, `setLocation`,
+`stop`). The 0.42 snake_case names (`get_state`, `set_time`, `play_state`, `duration_nanos`,
+`check_for_updates_on_startup`) still work through 0.46 as deprecated aliases; use camelCase for 0.43+ viewers and
+snake_case only for a 0.42 viewer. Pass `checkForUpdatesOnStartup: false`: the update check can fail (403
 offline or on a private network), and its console error fails the console
 check. The viewer sets inline styles on the parent element it gets: give it an inner element that fills your box.
-Set the time with `viewer.set_time({ timeline, sequence | duration_nanos | timestamp_nanos, play_state: "paused" })`
-after `get_state().loading` is empty: a blueprint with a time panel sets the cursor when it loads. Bound every
-`get_state()` call with a timeout; a call on a viewer that is stopping can hang. WASM allocation fails near 2 GiB
+Set the time with `viewer.setTime({ timeline, sequence | durationNanos | timestampNanos, playState: "paused" })`
+after `getState().loading` is empty: a blueprint with a time panel sets the cursor when it loads. Bound every
+`getState()` call with a timeout; a call on a viewer that is stopping can hang. WASM allocation fails near 2 GiB
 (`RuntimeError: unreachable`).
 
 ## `.rbl` "Blueprint failed validation"
@@ -98,4 +100,4 @@ shows the automatic layout.
 
 ## Docs
 
-- Web embedding: https://rerun.io/docs/howto/integrations/embed-web
+- Web embedding: https://rerun.io/docs/integrations/embed-web

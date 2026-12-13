@@ -23,6 +23,10 @@ skill.
 - 0.44.0 build 2 made hosting general, like `html-artifacts` 0.0.8: hosts, people and paths of one setup live in the
   publishing doc that the user's agent rules point to (the fleet's is agent-fleet `docs/html-artifacts-publishing.md`),
   and a page with no host shows a plain `<video poster>`. A recipe test fails the build if those names come back.
+- 0.46.1 retargeted Rerun 0.46.1 (stock rerun-sdk and the canonical viewer): `catalog_export.py` reads the
+  blueprint id from the `RegisteredBlueprint` that `default_blueprint()` returns since 0.46, the Python proof uses
+  `rr.Viewer`, `references/mcp.md` names the `viewer_*` and `ui_*` tools of 0.44+, and `references/web.md` the camelCase
+  JS API of 0.43+. The 0.42 fallbacks stay.
 
 ## Open investigations
 
