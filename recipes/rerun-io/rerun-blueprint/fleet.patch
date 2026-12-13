@@ -1,0 +1,27 @@
+--- a/skills/rerun-blueprint/SKILL.md	2026-12-11 08:06:41.000000000 -0600
++++ b/skills/rerun-blueprint/SKILL.md	2026-12-12 22:17:09.081634712 -0600
+@@ -268,6 +268,8 @@
+ and never applies the blueprint.
+ 
+ ```python
++import shutil
++import socket
+ import time
+ import rerun as rr
+ import rerun.blueprint as rrb
+@@ -275,7 +277,14 @@
+ 
+ store = RrdReader("segment.rrd").recordings()[0]  # the rrd's application id + recording id
+ 
+-with rr.Viewer.spawn(headless=True, port=9879) as viewer:
++def free_port() -> int:
++    with socket.socket() as s:
++        s.bind(("127.0.0.1", 0))
++        return s.getsockname()[1]
++
++# rerun-canonical renders every viewer extension of our recordings; a fixed port collides with other agents.
++rerun_bin = shutil.which("rerun-canonical") or "rerun"
++with rr.Viewer.spawn(headless=True, port=free_port(), executable_path=rerun_bin) as viewer:
+     rec = rr.RecordingStream(store.application_id, recording_id=store.recording_id)
+     rec.connect_grpc(url=viewer.url)
+     rec.log_file_from_path("segment.rrd")
