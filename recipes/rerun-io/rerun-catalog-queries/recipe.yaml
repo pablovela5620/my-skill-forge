@@ -4,7 +4,7 @@ context:
 
 package:
   name: agent-skill-${{ skill }}
-  version: "0.0.3"
+  version: "0.0.4"
 
 source:
   git: https://github.com/rerun-io/rerun
@@ -13,6 +13,8 @@ source:
   # Drop this patch when upstream fixes the example (the build fails when the patch stops applying).
   patches:
     - pushdown-example.patch
+    # Fleet patch: pixi instead of uv, the fleet's only package manager.
+    - fleet.patch
 
 build:
   number: 0

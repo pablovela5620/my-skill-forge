@@ -1,0 +1,14 @@
+--- a/skills/rerun-chunk-processing/SKILL.md	2026-12-11 08:06:41.000000000 -0600
++++ b/skills/rerun-chunk-processing/SKILL.md	2026-12-12 22:17:09.081112548 -0600
+@@ -272,7 +272,10 @@
+ **Always use `OptimizationProfile.OBJECT_STORE`** when the RRD is headed for a
+ Rerun catalog or Rerun DB, unless explicitly asked otherwise.
+ 
+-Write streams with `dataset.write_segments(stream, segment_id=…).wait()` or
++Write the stream to an RRD (`write_rrd`) on the NAS and `register` its `file://` URI.
++Our `rerun server` catalogs keep uploads in memory and are rebuilt from the files they registered,
++so a restart loses anything uploaded. Only on a persistent Rerun DB 0.45 or later, write streams with
++`dataset.write_segments(stream, segment_id=…).wait()` or
+ `dataset.segment(segment_id).write_layer(name, stream).wait()`. These buffer
+ the stream in memory; for large streams, write an RRD first and pass its path.
+ 

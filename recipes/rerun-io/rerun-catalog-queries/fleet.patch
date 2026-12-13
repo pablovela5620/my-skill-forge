@@ -1,0 +1,18 @@
+--- a/skills/rerun-catalog-queries/SKILL.md	2026-12-11 08:06:41.000000000 -0600
++++ b/skills/rerun-catalog-queries/SKILL.md	2026-12-12 22:17:09.157786761 -0600
+@@ -23,9 +23,14 @@
+ Plain `rerun-sdk` fails at `CatalogClient(…)` with a missing `datafusion` dependency error.
+ 
+ ```sh
+-uv run --with 'rerun-sdk[catalog]' python script.py
++pixi add rerun-sdk 'datafusion>=54,<55' 'pandas>=2'   # the catalog extra of rerun-sdk 0.46
++pixi run python script.py
+ ```
+ 
++conda-forge `rerun-sdk` has no `catalog` extra: add `datafusion` and `pandas` with the versions of the PyPI
++extra (`Requires-Dist` in the SDK's metadata). If conda `datafusion` conflicts with other packages, take it from PyPI
++under `[pypi-dependencies]`.
++
+ Match the SDK to the viewer or server.
+ Pin `rerun-sdk[catalog]~=0.X.0`, using the minor version of the viewer's `viewer_version`.
+ An inherited `VIRTUAL_ENV` or a cached resolve can pick an old release, such as 0.32, so print `rerun.__version__` first.

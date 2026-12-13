@@ -1,0 +1,43 @@
+--- a/skills/rerun-lerobot/scripts/fetch_lerobot_episodes.py	2026-12-11 08:06:41.000000000 -0600
++++ b/skills/rerun-lerobot/scripts/fetch_lerobot_episodes.py	2026-12-12 22:17:14.179241896 -0600
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env -S uv run --quiet --script
++#!/usr/bin/env python3
+ # /// script
+ # requires-python = ">=3.11"
+ # dependencies = ["huggingface_hub"]
+--- a/skills/rerun-lerobot/scripts/find_lerobot_dataset.py	2026-12-11 08:06:41.000000000 -0600
++++ b/skills/rerun-lerobot/scripts/find_lerobot_dataset.py	2026-12-12 22:17:14.179111641 -0600
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env -S uv run --quiet --script
++#!/usr/bin/env python3
+ # /// script
+ # requires-python = ">=3.11"
+ # dependencies = ["huggingface_hub"]
+--- a/skills/rerun-lerobot/SKILL.md	2026-12-11 08:06:41.000000000 -0600
++++ b/skills/rerun-lerobot/SKILL.md	2026-12-12 22:17:09.157374484 -0600
+@@ -16,13 +16,13 @@
+ 
+ ## Step 0: pick a dataset and check the HF token
+ 
+-Both scripts below live in `scripts/` next to this file, and run standalone through `uv` — they declare `huggingface_hub` inline, so there is no environment to set up.
++Both scripts below live in `scripts/` next to this file. Run them with `pixi exec`, which makes a temporary environment with `huggingface_hub`, or with the project env's python when it has `huggingface_hub`. Do not use `uv`.
+ 
+ Two facts decide what a dataset costs to fetch, and the Hugging Face Hub search results show neither.
+ Get both, for every candidate, in one call:
+ 
+ ```bash
+-uv run scripts/find_lerobot_dataset.py <query> --robot-type <robot> --want 5
++pixi exec --spec python --spec huggingface_hub -- python scripts/find_lerobot_dataset.py <query> --robot-type <robot> --want 5
+ ```
+ 
+ **`codebase_version` decides whether a partial download is possible at all.**
+@@ -72,7 +72,7 @@
+ ### Downloading only the first few episodes
+ 
+ ```bash
+-uv run scripts/fetch_lerobot_episodes.py <repo_id> --episodes 5   # prints the dataset directory
++pixi exec --spec python --spec huggingface_hub -- python scripts/fetch_lerobot_episodes.py <repo_id> --episodes 5   # prints the dataset directory
+ ```
+ 
+ It reports the download size before starting, downloads `meta/*` plus the wanted `episode_%06d` files, trims `meta/` to match, verifies that exactly the requested episodes landed, and prints what it got.

@@ -4,11 +4,14 @@ context:
 
 package:
   name: agent-skill-${{ skill }}
-  version: "0.0.3"
+  version: "0.0.4"
 
 source:
   git: https://github.com/rerun-io/rerun
   rev: cbc4c16f4af28891557a228e0148ec82b38386c0
+  # Fleet patch: write layers to the NAS and register them, because our `rerun server` catalogs lose uploads on restart.
+  patches:
+    - fleet.patch
 
 build:
   number: 0

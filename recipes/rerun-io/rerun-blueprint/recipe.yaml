@@ -4,11 +4,14 @@ context:
 
 package:
   name: agent-skill-${{ skill }}
-  version: "0.0.3"
+  version: "0.0.4"
 
 source:
   git: https://github.com/rerun-io/rerun
   rev: cbc4c16f4af28891557a228e0148ec82b38386c0
+  # Fleet patch: rerun-canonical on a free port, as every viewer run here uses rerun-canonical and parallel agents share hosts.
+  patches:
+    - fleet.patch
 
 build:
   number: 0

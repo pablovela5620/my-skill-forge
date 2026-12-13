@@ -4,11 +4,14 @@ context:
 
 package:
   name: agent-skill-${{ skill }}
-  version: "0.0.2"
+  version: "0.0.3"
 
 source:
   git: https://github.com/rerun-io/rerun
   rev: cbc4c16f4af28891557a228e0148ec82b38386c0
+  # Fleet patch: register model and FK RRDs from the NAS (our `rerun server` catalogs lose uploads on restart); pixi instead of uv.
+  patches:
+    - fleet.patch
 
 build:
   number: 0

@@ -1,0 +1,36 @@
+--- a/skills/rerun-dataset-conversion/references/post-processing.md	2026-12-11 08:06:41.000000000 -0600
++++ b/skills/rerun-dataset-conversion/references/post-processing.md	2026-12-12 22:17:09.081532409 -0600
+@@ -57,7 +57,8 @@
+ ## 3. Write the layer
+ 
+ Write one layer per segment under a new `layer_name`.
+-For a catalog, `dataset.segment(segment_id).write_layer(layer_name, chunks).wait()` writes chunks or a local file and attaches them to that segment.
++For a catalog, write the layer RRD to the NAS with the source segment's ID as `recording_id`, and `register` it under the new `layer_name`.
++Only on a persistent Rerun DB 0.45 or later, `dataset.segment(segment_id).write_layer(layer_name, chunks).wait()` writes chunks or a local file and attaches them to that segment.
+ For standalone RRD files, use the source segment's ID as `recording_id` so the files open together.
+ Write derived values to a new entity or component, and keep the lens default `output_mode="drop_unmatched"`, so the layer holds only the derived data and no copy of the source.
+ 
+@@ -74,6 +75,5 @@
+ - For a built-in archetype the viewer must draw, such as `EncodedImage`, build the columns with the archetype's `columns(…)` helper and pass them to `Chunk.from_columns`.
+   A plain column has no archetype, so the viewer would not draw it.
+ 
+-For large layers, write a local RRD first to avoid buffering the stream in memory.
+-Register a server-readable file instead of uploading another copy; see `registering.md` for storage and retries.
++Register a file on the NAS instead of uploading a copy; see `registering.md` for storage and retries.
+ For standalone RRDs, save the file next to the base recordings.
+--- a/skills/rerun-dataset-conversion/references/registering.md	2026-12-11 08:06:41.000000000 -0600
++++ b/skills/rerun-dataset-conversion/references/registering.md	2026-12-12 22:17:09.081464211 -0600
+@@ -30,10 +30,10 @@
+ python scripts/register.py --rrd-dir out/ --dataset my_dataset
+ ```
+ 
+-Pick the method by where the data is:
++Pick the method by the server:
+ 
+-- On the client: use `dataset.write_segments(path, layer_name=layer).wait()`, or `dataset.segment(segment_id).write_layer(layer, source).wait()` for an existing segment.
+-- Already readable by the server: use `register` for a list of URIs, or `register_prefix` for a storage prefix. Neither copies the files.
++- Our catalogs (`rerun server`, in memory, rebuilt from the files they registered): write the RRDs to the NAS, then use `register` for a list of URIs, or `register_prefix` for a storage prefix. Neither copies the files, and a restart can register them again.
++- A persistent Rerun DB 0.45 or later only: `dataset.write_segments(path, layer_name=layer).wait()`, or `dataset.segment(segment_id).write_layer(layer, source).wait()` for an existing segment. On a `rerun server` an upload is lost at the next restart.
+ 
+ Writes upload a new object on every call, including retries, and optimize only the first recording by default; use `optimize=False` to upload the entire file unchanged.
+ See [Write data to a dataset](https://rerun.io/docs/manage/write-data).
