@@ -4,11 +4,11 @@ context:
 
 package:
   name: agent-skill-${{ skill }}
-  version: "0.0.2"
+  version: "0.0.3"
 
 source:
   git: https://github.com/mattpocock/skills
-  rev: 0f5e033ebc47b142f5ffa56a582ede6d9d9bada3
+  rev: 4536c43243015826ff5a107fa6379f3f2419ae6c
   patches:
     - fix-frontmatter.patch
 
