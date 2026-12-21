@@ -68,13 +68,9 @@ otherwise), end your turn, and wait for the completion notification. Do not
 poll `paseo ls`, `paseo logs` or `get_agent_activity`. If the final response
 is truncated, read the full text with `get_agent_activity`.
 
-Send a message to a running Neon agent with `activeTurnBehavior: "steer"`
-(CLI: `paseo send --behavior steer`), never `queue`: a queued message waits
-for the whole turn to end. Antigravity cannot join a turn mid-run, so even a
-steer can sit pending. Right after you send, check the result. If Paseo
-reports the message as queued or waiting and it cannot wait for the turn to
-end, send one short `interrupt` message; it carries the waiting messages ahead
-of it. Send each text once: a resend duplicates it.
+Send a message to a running Neon agent with `activeTurnBehavior: "interrupt"`
+(CLI: `paseo send --behavior interrupt`). agy speaks ACP v1, so `steer` and
+`queue` wait for the turn to end. Interrupt keeps Neon's context.
 
 Verify each idea before you act on it: Neon advises, the parent decides and
 measures. When the result is collected, archive the agent with

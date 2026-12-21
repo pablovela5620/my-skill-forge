@@ -55,7 +55,7 @@ outrank cost: when the first worker misses the bar, escalate to a stronger one.
 - Launch Neon advisors through Paseo in `full-access` mode, set at launch;
   this exception is for Neon only. Before launching, read
   [`references/neon.md`](references/neon.md) completely. Message a running
-  Neon only with `steer`, as its "Dispatch and collect" says.
+  Neon with `interrupt`, as its "Dispatch and collect" says.
 - Launch every Paseo worker with an explicit mode: Claude `auto`, Codex
   `auto-review`, Neon `full-access` (`settings.modeId`; CLI `--mode`). A
   Claude worker launched without a mode starts in `default` and blocks on
