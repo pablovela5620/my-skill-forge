@@ -3,10 +3,12 @@ context:
   upstream_path: skills/paseo
 package:
   name: agent-skill-${{ skill }}
-  version: "0.0.2"
+  version: "0.0.3"
 source:
   git: https://github.com/getpaseo/paseo
   rev: 5238bfb641ef0e3bdc37678a6cdd623caa23cd65
+  patches:
+    - codex-auto-review.patch
 build:
   number: 0
   noarch: generic
@@ -25,6 +27,9 @@ tests:
         - skills-ref
 about:
   summary: Paseo reference for managing projects, workspaces, agents, and schedules
+  description: |
+    Upstream Paseo skill. Patched so the Codex `paseo run` examples launch in
+    `auto-review` mode, the fleet's Codex mode.
   homepage: https://github.com/getpaseo/paseo/tree/main/skills/paseo
   repository: https://github.com/getpaseo/paseo
   license: Apache-2.0
