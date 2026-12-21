@@ -39,36 +39,32 @@ that host, where Pablo can see, stop and archive it. SSH is the exception.
 | A quick read-only probe (`df`, `ls`, `nvidia-smi`), a file copy, or a host without Paseo (NAS, robots, Pi, Jetson) | SSH |
 
 **Paseo agent on another host.** Call `list_hosts` and take the host's
-`serverId`. Call `create_workspace` and `create_agent` with that `serverId`,
-an explicit provider and model, and `subscribe: true` (the default for an
-attached agent). End your turn and wait for the completion notification.
+`serverId`. Call `create_workspace` and `create_agent` with that `serverId`
+and the settings of a launch profile (see the delegation skill). Collect it as
+the delegation skill's "Collect" says.
 
-**Paseo terminal on another host.**
-`paseo --host <host>.ilish-ruler.ts.net:6767 terminal create --cwd <path>`,
-then `terminal send-keys` and `terminal capture` with the same `--host`.
+**Paseo terminal on another host.** `fleet-term <label> [--cwd DIR] -- <cmd>`
+resolves the label (`spark`, `m5`, a tailnet name) and starts `<cmd>` in a new
+terminal there. Then `fleet-term capture <label> <terminal-id>`,
+`fleet-term kill <label> <terminal-id>`; `fleet-term ls <label>` lists them.
 
-Two address forms, never mixed:
-
-- `serverId` (`srv_*`) goes only to MCP tools.
-- The CLI `--host` takes `<host>.ilish-ruler.ts.net:6767` or
-  `tcp://<host>.ilish-ruler.ts.net:6767`. A bare label or `srv_*` fails, and so
-  does a bare hostname: `pablo-dl-server:6767` resolves to 127.0.1.1.
-- Inside a Paseo agent, the CLI sends the caller's `PASEO_WORKSPACE_ID` to the
-  remote daemon, and `run` fails with `WORKSPACE_NOT_FOUND`. Clear it:
-  `env -u PASEO_WORKSPACE_ID -u PASEO_AGENT_ID paseo --host <host>.ilish-ruler.ts.net:6767 run --cwd <remote path> ...`.
+**Other CLI calls on another host** (`run`, provider checks, archive): pass
+`--host <host>.ilish-ruler.ts.net:6767`. The `serverId` (`srv_*`) goes only
+to MCP tools. A bare label, a `srv_*` and a bare hostname fail as `--host`
+(`pablo-dl-server:6767` resolves to 127.0.1.1). Inside a Paseo agent, clear
+the caller's IDs, or the remote `run` fails with `WORKSPACE_NOT_FOUND`:
+`env -u PASEO_WORKSPACE_ID -u PASEO_AGENT_ID paseo --host <host>.ilish-ruler.ts.net:6767 run --cwd <remote path> ...`.
 
 Limits:
 
 - One hop: an agent on host B cannot reach host C through B.
-- Only 11 of 47 Paseo MCP tools take `serverId` (agents, workspaces,
-  prompts, subscriptions). Terminals, `archive_*`, `cancel_agent`, permissions
-  and provider checks act on the local daemon only: use the CLI `--host` form
-  for those on another host.
+- Terminals, archive, cancel and permission tools act on the local daemon
+  only. Use `fleet-term` or the CLI `--host` form for those on another host.
 - CLI `--host ... run` drops the parent link, so no completion notification
   arrives. Use MCP `create_agent` with `serverId` when it can reach the host.
-- Run `paseo --host` from where you are, not inside `ssh`. Start a long job on
-  a Paseo host in a Paseo terminal, not with `nohup` or `setsid` over SSH:
-  such jobs outlive their owner and nobody cleans them up.
+- Run `fleet-term` and `paseo --host` from where you are, not inside `ssh`.
+  Start a long job on a Paseo host in a Paseo terminal: it stays visible, and
+  Pablo can stop it.
 
 ### SSH
 

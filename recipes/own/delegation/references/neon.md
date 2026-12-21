@@ -10,11 +10,9 @@ after routing work to Neon.
 
 Paseo runs Neon through its `antigravity` provider, which runs the
 Antigravity CLI (`agy acp`) and reads agy's login. The login is per host.
-On 2026-12-21, `provider diagnostic antigravity` reported Ready on
-pablo-dl-server (Conductor) and pablo-m5-pro, and "Authentication required"
-on dgx-spark, pablos-mac-mini, pablo-ubuntu and pablo-alienware. Launch Neon
-on a Ready host. Check a host read-only with
-`paseo --host <host>.ilish-ruler.ts.net:6767 provider diagnostic antigravity`.
+Launch Neon on a host where
+`paseo --host <host>.ilish-ruler.ts.net:6767 provider diagnostic antigravity`
+reports Ready.
 To launch on another host, pass its `serverId` from `list_hosts` to
 `create_workspace` and `create_agent`; the fleet skill's "Working on another
 machine" has the address rules.
@@ -62,11 +60,9 @@ Call `create_agent` with the workspace ID, provider and model, the prompt, and
 `settings.thinkingOptionId` and `settings.modeId`. Right after launch, check
 `currentModeId` (`full-access`) and `pendingPermissions` (empty).
 
-Record the host, agent ID, and workspace. Stay subscribed (`subscribe: true`
-on `create_agent`, the default for an attached agent; `subscribe_agent`
-otherwise), end your turn, and wait for the completion notification. Do not
-poll `paseo ls`, `paseo logs` or `get_agent_activity`. If the final response
-is truncated, read the full text with `get_agent_activity`.
+Record the host, agent ID, and workspace. Collect as the delegation skill's
+"3. Collect" says. If the final response is truncated, read the full text
+with `get_agent_activity`.
 
 Send a message to a running Neon agent with `activeTurnBehavior: "interrupt"`
 (CLI: `paseo send --behavior interrupt`). agy speaks ACP v1, so `steer` and

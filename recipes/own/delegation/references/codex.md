@@ -78,28 +78,13 @@ there and in `/tmp`. Give a worker that writes elsewhere its own workspace
 (`--new-workspace`), or name a `/tmp` output path. `paseo run --help` lists
 the workspace options; use them instead of a hand-built tmux launcher.
 
-For another machine, prefer MCP `create_agent` with the host's `serverId`
-from `list_hosts`: it keeps the parent link and the notification. The CLI
-form drops both:
-`env -u PASEO_WORKSPACE_ID -u PASEO_AGENT_ID paseo --host <host>.ilish-ruler.ts.net:6767 run --no-wait --cwd <path on that host> ...`.
-Without the `env -u`, a call from inside a Paseo agent fails with
-`WORKSPACE_NOT_FOUND`. The fleet skill's "Working on another machine" has the
-address rules.
-
-The upstream `paseo` skill shows `paseo run --provider codex/... --mode
-full-access`. Fleet policy overrides that example: Codex runs in
-`auto-review`.
+For another machine, follow the fleet skill's "Working on another machine".
 
 ## Collect
 
-Record the daemon target, agent ID, provider, and workspace. Stay subscribed
-(`subscribe: true` on `create_agent`, the default for an attached agent; use
-`subscribe_agent` for an agent you did not launch), end your turn, and wait
-for the completion notification. Do not poll `paseo ls`, `paseo logs` or
-`get_agent_activity`. For a CLI `--host` launch, which has no notification,
-use one bounded `paseo --host <same> wait <agent-id> --timeout <n>`. Read the
-final activity with `get_agent_activity` or CLI logs. Idle alone does not prove the
-task succeeded: assess the result and acceptance criteria.
+Record the daemon target, agent ID, provider, and workspace. Collect as the
+delegation skill's "3. Collect" says. Idle alone does not prove the task
+succeeded: assess the result and acceptance criteria.
 
 Resume the recorded agent with `send_agent_prompt` or `paseo send` instead
 of launching a duplicate. Report a permission request or failure with the next

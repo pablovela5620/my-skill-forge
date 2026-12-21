@@ -40,27 +40,23 @@ outrank cost: when the first worker misses the bar, escalate to a stronger one.
 ## 2. Dispatch
 
 - Launch Opus and Fable workers through Agent or Workflow calls by default.
-  Launch a Claude worker in Paseo (`create_agent`, provider `claude` or
-  `claude-work` to match the parent's account) when it runs on another host,
-  must outlive this session, or must be visible to Pablo as a tab. For another
-  host, follow the fleet skill's "Working on another machine". `claude-work`
-  is signed in on pablo-dl-server and pablo-m5-pro only (2026-12-21); check
-  with `paseo --host <host>.ilish-ruler.ts.net:6767 provider ls`.
-- Launch Codex workers (computer use, review) through Paseo in `auto-review` mode; never
-  `full-access`. Before launching, read
-  [`references/codex.md`](references/codex.md) completely and follow its
-  account selection, mode rules, and dispatch. Paseo owns the worker's
-  lifetime. The upstream `paseo` skill shows a Codex example with
-  `--mode full-access`; fleet policy overrides it.
-- Launch Neon advisors through Paseo in `full-access` mode, set at launch;
-  this exception is for Neon only. Before launching, read
+  Launch a Claude worker in Paseo (provider `claude` or `claude-work` to match
+  the parent's account) when it runs on another host, must outlive this
+  session, or must be visible to Pablo as a tab. For another host, follow the
+  fleet skill's "Working on another machine". Check that the provider is
+  signed in on that host with
+  `paseo --host <host>.ilish-ruler.ts.net:6767 provider ls`.
+- Launch Codex workers (computer use, review) through Paseo. Before
+  launching, read [`references/codex.md`](references/codex.md) completely and
+  follow its account selection, mode rules, and dispatch. Paseo owns the
+  worker's lifetime.
+- Launch Neon advisors through Paseo. Before launching, read
   [`references/neon.md`](references/neon.md) completely. Message a running
-  Neon with `interrupt`, as its "Dispatch and collect" says.
-- Launch every Paseo worker with an explicit mode: Claude `auto`, Codex
-  `auto-review`, Neon `full-access` (`settings.modeId`; CLI `--mode`). A
-  Claude worker launched without a mode starts in `default` and blocks on
-  every tool call. Right after launch, check that `pendingPermissions` is
-  empty.
+  Neon as its "Dispatch and collect" says.
+- Launch every Paseo worker from a launch profile: call `list_profiles`, pick
+  the profile whose notes fit the task and account, and copy its provider,
+  model, `modeId` and `thinkingOptionId` into `create_agent`. Right after
+  launch, check that `pendingPermissions` is empty.
 - Give parallel editing workers separate worktrees.
 - Launch the primary requested work before optional supporting research.
 - Brief every unattended worker with its completion condition up front, and
@@ -79,10 +75,10 @@ and collection path are recorded.
 ## 3. Collect
 
 For a Paseo worker, stay subscribed (`subscribe: true` at `create_agent`, the
-default for an attached agent, or `subscribe_agent` later), end your turn, and
-wait for the completion notification. Read the result with
-`get_agent_activity` once it arrives; polling `paseo ls`, `paseo logs` or
-`get_agent_activity` in a loop spends turns and finds nothing sooner.
+default for an attached agent, or `subscribe_agent` for an agent you did not
+launch) and end your turn; the completion notification arrives. Then read the
+result with `get_agent_activity`. A CLI `--host` launch has no notification:
+use one bounded `paseo --host <same> wait <agent-id> --timeout <n>`.
 
 Read and assess every delegated result against its completion condition. A
 text-only end of turn is a report, not proof that the task is done:
