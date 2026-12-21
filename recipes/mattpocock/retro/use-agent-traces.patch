@@ -13,10 +13,10 @@
  1. Call the Skill tool with `writing-for-agents` for the writing style guide.
 
 -2. Read the primary sources for the session the user specifies. This may mean searching through session logs on this machine. If the user doesn't specify a session, default to the current one.
-+2. Fix the **scope**: one session or a time window ("yesterday", "since Monday"), the profiles (`claude`, `claude-work`, `codex`, `codex-work`; default all four), and any project or host filter. With no scope given, review the current session. A scope of the current session alone takes its evidence from your own context: go to step 4. Done when you can state the window in UTC.
++2. Fix the **scope**: one session or a time window ("yesterday", "since Monday"), the profiles (`claude`, `claude-work`, `codex`, `codex-work`, `antigravity`, `opencode`; default all six), and any project or host filter. With no scope given, review the current session. A scope of the current session alone takes its evidence from your own context: go to step 4. Done when you can state the window in UTC.
 
 -3. Look for candidates for improvement in these categories.
-+3. Query the **agent-traces catalog** for the window. It holds every Claude and Codex session from every fleet machine, one segment per session, in the datasets `agent-traces-<profile>` on `rerun+http://dgx-spark:9876`. Run the query script from this skill's directory:
++3. Query the **agent-traces catalog** for the window. It holds every Claude, Codex, Antigravity (agy) and opencode session from every fleet machine, one segment per session, in the datasets `agent-traces.<profile>` on `rerun+http://dgx-spark:51235`. Run the query script from this skill's directory:
 +
 +   ```bash
 +   cd ~/agent-traces-staging/em && pixi run --frozen -e agent-traces python -I \

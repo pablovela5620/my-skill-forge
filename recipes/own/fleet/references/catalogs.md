@@ -14,13 +14,14 @@ Use these by default for every task: read, browse and train on them.
 
 On the host itself, use `rerun+http://127.0.0.1:<port>`. Docker containers on
 the host use `rerun+http://host.docker.internal:<port>`. Port 51235 is the
-default in examples-monorepo code. Spark :9876 serves bhuman-data and the
-agent traces; its clients are the Macs and the `bhuman-browse` container.
+default in examples-monorepo code. Spark :9876 serves bhuman-data; its
+clients are the Macs and the `bhuman-browse` container.
 `rerun-catalog@9876` replaces the old Spark `rerun-catalog.service` on the
 same port.
 
 Spark :51235 is not a standing catalog: `rerun-dev-catalog` (stock 0.41) runs
-there for its live clients.
+there for its live clients. It holds the agent traces, the datasets
+`agent-traces.<profile>` that the `retro` skill reads.
 
 The table is the declared state in
 `~/agent-fleet/config/rerun-catalog/standing.toml`, which also holds each

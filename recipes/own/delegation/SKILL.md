@@ -23,7 +23,7 @@ advice):
 | Implementation, testing, migrations, research, or codebase sweeps | Opus |
 | Ambiguous architecture, user-facing judgment, or synthesis | Fable or Opus |
 | Native app or desktop computer use | Codex, GPT-6.1 Sol at low effort |
-| Independent review of Claude-authored work | Codex: a different runtime from the author |
+| Independent review of Claude-authored work | Codex, the Astra profile: a different runtime from the author |
 | Optimization, speed hill-climbing, or performance ideas | Neon (Gemini 4 Neon) as advisor; Opus implements and measures |
 
 Launch Opus with `model: opus` and Fable with `model: inherit`, at their
@@ -39,16 +39,24 @@ outrank cost: when the first worker misses the bar, escalate to a stronger one.
 
 ## 2. Dispatch
 
-- Launch Opus and Fable workers through Agent or Workflow calls. Anthropic
-  models run there, not through Paseo.
-- Launch Codex workers (computer use, review) through Paseo in `auto-review` mode; never
-  `full-access`. Before launching, read
-  [`references/codex.md`](references/codex.md) completely and follow its
-  account selection, mode rules, and dispatch. Paseo owns the worker's
-  lifetime.
-- Launch Neon advisors through Paseo in `full-access` mode, set at launch;
-  this exception is for Neon only. Before launching, read
-  [`references/neon.md`](references/neon.md) completely.
+- Launch Opus and Fable workers through Agent or Workflow calls by default.
+  Launch a Claude worker in Paseo (provider `claude` or `claude-work` to match
+  the parent's account) when it runs on another host, must outlive this
+  session, or must be visible to Pablo as a tab. For another host, follow the
+  fleet skill's "Working on another machine". Check that the provider is
+  signed in on that host with
+  `paseo --host <host>.ilish-ruler.ts.net:6767 provider ls`.
+- Launch Codex workers (computer use, review) through Paseo. Before
+  launching, read [`references/codex.md`](references/codex.md) completely and
+  follow its account selection, mode rules, and dispatch. Paseo owns the
+  worker's lifetime.
+- Launch Neon advisors through Paseo. Before launching, read
+  [`references/neon.md`](references/neon.md) completely. Message a running
+  Neon as its "Dispatch and collect" says.
+- Launch every Paseo worker from a launch profile: call `list_profiles`, pick
+  the profile whose notes fit the task and account, and copy its provider,
+  model, `modeId` and `thinkingOptionId` into `create_agent`. Right after
+  launch, check that `pendingPermissions` is empty.
 - Give parallel editing workers separate worktrees.
 - Launch the primary requested work before optional supporting research.
 - Brief every unattended worker with its completion condition up front, and
@@ -65,6 +73,12 @@ outrank cost: when the first worker misses the bar, escalate to a stronger one.
 and collection path are recorded.
 
 ## 3. Collect
+
+For a Paseo worker, stay subscribed (`subscribe: true` at `create_agent`, the
+default for an attached agent, or `subscribe_agent` for an agent you did not
+launch) and end your turn; the completion notification arrives. Then read the
+result with `get_agent_activity`. A CLI `--host` launch has no notification:
+use one bounded `paseo --host <same> wait <agent-id> --timeout <n>`.
 
 Read and assess every delegated result against its completion condition. A
 text-only end of turn is a report, not proof that the task is done:

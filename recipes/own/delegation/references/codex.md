@@ -28,7 +28,12 @@ identity rules in the prompt.
 
 ## Launch settings
 
-Use the fleet defaults: `gpt-6.1-sol`, low thinking, and `auto-review` mode.
+Every Codex worker runs in `auto-review` mode.
+
+- Review and other Codex work: the Astra profile from `list_profiles` (the
+  personal or work one), with its model and thinking.
+- Desktop computer use: `gpt-6.1-sol` at low thinking.
+
 Inherit the service tier (speed) from the selected Codex home, where fleet
 config sets it; a shared launch profile's speed setting does not replace it.
 If the selected tier is unsupported or omitted, report it rather than claiming
@@ -65,28 +70,29 @@ launch settings, not a `profile` argument. If it defines features, copy them to
 Use the installed CLI when MCP tools are unavailable:
 
 ```bash
-paseo run --background --provider codex --model gpt-6.1-sol --thinking low --mode auto-review --cwd /absolute/repo "<task and acceptance criteria>" --json
+paseo run --no-wait --provider codex --model <model> --thinking <thinking> --mode auto-review --cwd /absolute/repo "<task and acceptance criteria>" --json
 paseo wait <agent-id> --timeout 60 --json
 paseo inspect <agent-id> --json
 paseo logs <agent-id> --tail 40 --json
 paseo send <agent-id> "<follow-up>"
 ```
 
+For Astra on the CLI, take the newest `*-astra` ID from
+`paseo provider models codex` and its default thinking.
+
 Choose `codex-work` for the work account. An agent-scoped `paseo run` runs in
 the caller's workspace and ignores `--cwd`, so a Codex worker can write only
 there and in `/tmp`. Give a worker that writes elsewhere its own workspace
-(`--new-workspace`), or name a `/tmp` output path. For another machine, use
-`paseo --host <target> ...` and a directory on that host; discover targets with
-the fleet skill. `paseo run --help` lists the workspace options; use them
-instead of a hand-built tmux launcher.
+(`--new-workspace`), or name a `/tmp` output path. `paseo run --help` lists
+the workspace options; use them instead of a hand-built tmux launcher.
+
+For another machine, follow the fleet skill's "Working on another machine".
 
 ## Collect
 
-Record the daemon target, agent ID, provider, and workspace. In Paseo-hosted
-sessions, keep `notifyOnFinish` enabled and use the completion notification.
-Outside Paseo, wait in bounded calls, inspect status, and read the final
-activity with `get_agent_activity` or CLI logs. Idle alone does not prove the
-task succeeded: assess the result and acceptance criteria.
+Record the daemon target, agent ID, provider, and workspace. Collect as the
+delegation skill's "3. Collect" says. Idle alone does not prove the task
+succeeded: assess the result and acceptance criteria.
 
 Resume the recorded agent with `send_agent_prompt` or `paseo send` instead
 of launching a duplicate. Report a permission request or failure with the next
@@ -102,9 +108,9 @@ the reviewer reports, the parent decides.
 
 ## Desktop tasks
 
-Use the same Sol/low defaults and the selected Codex home's speed for computer
-use. Name the target host and application in the prompt, and require fresh
-visual or application-state evidence. Run the worker on the host with the
-target desktop, and confirm that the host has a graphical session and the OS
-grants before it acts. Keep one active computer-use worker per desktop session;
+Use the computer-use settings above and the selected Codex home's speed.
+Name the target host and application in the prompt, and require fresh visual
+or application-state evidence. Run the worker on the host with the target
+desktop, and confirm that the host has a graphical session and the OS grants
+before it acts. Keep one active computer-use worker per desktop session;
 isolated desktops may run in parallel.

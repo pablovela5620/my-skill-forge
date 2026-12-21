@@ -1,0 +1,13 @@
+--- a/skills/paseo/SKILL.md
++++ b/skills/paseo/SKILL.md
+@@ -151,8 +151,8 @@ The CLI and tools use the same ownership semantics even where their syntax diffe
+ paseo workspace create --isolation worktree --mode branch-off --new-branch fix-x --base origin/main
+ paseo workspace create --isolation worktree --mode checkout-branch --branch existing-work
+ paseo workspace create --isolation worktree --mode checkout-pr --pr-number 42
+-paseo run --provider codex/gpt-5.4 --mode full-access --workspace <workspace-id> "<prompt>"
+-paseo run --provider codex/gpt-5.4 --mode full-access --new-workspace worktree --worktree-mode branch-off --new-branch fix-x --base origin/main "<prompt>"
++paseo run --provider codex/gpt-5.4 --mode auto-review --workspace <workspace-id> "<prompt>"
++paseo run --provider codex/gpt-5.4 --mode auto-review --new-workspace worktree --worktree-mode branch-off --new-branch fix-x --base origin/main "<prompt>"
+ paseo send <agent-id> "<follow-up>"
+ paseo send <agent-id> --behavior steer "<follow-up that cannot wait>"
+ paseo ls

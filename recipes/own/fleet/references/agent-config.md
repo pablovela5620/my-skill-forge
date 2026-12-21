@@ -19,9 +19,13 @@ configuration merges. The source is linked at `~/.config/ruler` (or
   converge. Servers added by hand under other names survive Ruler's merge.
 - Sync resolves stdio commands from the installed fleet tools and skips
   optional tools absent from that machine. Package pins own compatibility.
-- Paseo's existing package supplies its CLI and HTTP MCP. Sync reads the
-  daemon's listen address from `~/.paseo/config.json`; agents launched by
-  Paseo receive its caller-scoped MCP connection automatically.
+- Paseo is not a fleet MCP server. Agents launched by Paseo get its built-in
+  tools from the daemon (`daemon.tools.enabled` in `config.json`): Claude
+  in-process, other providers over a per-agent internal route. The external
+  `/mcp` server for clients started outside Paseo stays off
+  (`daemon.mcpServer.enabled: false`), so start agents in Paseo. Paseo 0.22
+  removed `/mcp/agents` and `~/.paseo/local-credential`; sync prunes old
+  `paseo` entries that point at them from the Claude and Codex configs.
 - Ruler preserves unrelated configuration values; it normalizes Codex TOML
   formatting and drops comments on update. Fleet sync links skill packages,
   so Ruler skill copying stays disabled.
@@ -46,6 +50,16 @@ restarts the daemon only on a fleet-initiated change, tracked by the
 `.fleet-config-applied` shadow copy. UI edits are drift that reverts on the
 next fleet change. State lives in `~/.paseo` (machine-local, survives binary
 swaps).
+
+Connected hosts let MCP tools reach another daemon by `serverId` (one hop).
+Conductor registers every spoke; `scripts/paseo_apply.py` registers Conductor
+on each spoke as `tcp://pablo-dl-server.ilish-ruler.ts.net:6767` and keeps
+`~/.paseo/hosts.json` at mode 0600. Check with `paseo host ls`.
+
+After a Paseo bump or a config change, run
+`pixi run python -m scripts.service_smoke paseo` in agent-fleet (add
+`--check-agent` to prove that a new Paseo agent lists the Paseo tools). The
+Monday pin-bump runs it with `--ephemeral` when it bumps `paseo`.
 
 The daemon has no password: auth is the daemon keypair plus relay pairing. One
 web UI serves the fleet, `https://pablo-dl-server.ilish-ruler.ts.net:8767`

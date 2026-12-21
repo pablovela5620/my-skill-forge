@@ -10,8 +10,12 @@ after routing work to Neon.
 
 Paseo runs Neon through its `antigravity` provider, which runs the
 Antigravity CLI (`agy acp`) and reads agy's login. The login is per host.
-Neon is signed in on Conductor (pablo-dl-server) only, so launch it there
-(`paseo --host <target>`; find the target with the fleet skill).
+Launch Neon on a host where
+`paseo --host <host>.ilish-ruler.ts.net:6767 provider diagnostic antigravity`
+reports Ready.
+To launch on another host, pass its `serverId` from `list_hosts` to
+`create_workspace` and `create_agent`; the fleet skill's "Working on another
+machine" has the address rules.
 
 - To sign in another host, Pablo runs plain `agy` in a Paseo terminal on that
   host and pastes the authorization code back. Over SSH, agy writes a
@@ -56,9 +60,13 @@ Call `create_agent` with the workspace ID, provider and model, the prompt, and
 `settings.thinkingOptionId` and `settings.modeId`. Right after launch, check
 `currentModeId` (`full-access`) and `pendingPermissions` (empty).
 
-Record the host, agent ID, and workspace. In Paseo-hosted sessions, keep
-`notifyOnFinish` enabled and use the completion notification. If the final
-response is truncated, read the full text with `get_agent_activity`.
+Record the host, agent ID, and workspace. Collect as the delegation skill's
+"3. Collect" says. If the final response is truncated, read the full text
+with `get_agent_activity`.
+
+Send a message to a running Neon agent with `activeTurnBehavior: "interrupt"`
+(CLI: `paseo send --behavior interrupt`). agy speaks ACP v1, so `steer` and
+`queue` wait for the turn to end. Interrupt keeps Neon's context.
 
 Verify each idea before you act on it: Neon advises, the parent decides and
 measures. When the result is collected, archive the agent with

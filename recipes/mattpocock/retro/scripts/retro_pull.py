@@ -21,7 +21,14 @@ from pathlib import Path
 import pyarrow as pa
 import tyro
 
-DATASETS: tuple[str, ...] = ("agent-traces-claude", "agent-traces-claude-work", "agent-traces-codex", "agent-traces-codex-work")
+DATASETS: tuple[str, ...] = (
+    "agent-traces.claude",
+    "agent-traces.claude-work",
+    "agent-traces.codex",
+    "agent-traces.codex-work",
+    "agent-traces.antigravity",
+    "agent-traces.opencode",
+)
 INJECTED: re.Pattern[str] = re.compile(
     r"^\s*(<|\[Request interrupted|Caveat:|This session is being continued|Base directory for this skill|Stop hook|\[SYSTEM|# AGENTS\.md)"
 )
@@ -47,7 +54,7 @@ class Config:
     """Window end (exclusive), same format as `since`."""
     out: Path | None = None
     """Directory for `summary.md`; without it the summary goes to stdout only."""
-    catalog: str = "rerun+http://dgx-spark:9876"
+    catalog: str = "rerun+http://dgx-spark:51235"
     """Catalog URL."""
     datasets: tuple[str, ...] = DATASETS
     """Datasets to read; missing ones are reported and skipped."""
@@ -64,7 +71,7 @@ class Session:
     """One segment (session) with activity in the window."""
 
     dataset: str
-    """Dataset name, for example `agent-traces-claude`."""
+    """Dataset name, for example `agent-traces.claude`."""
     segment: str
     """Segment (session) ID."""
     host: str
