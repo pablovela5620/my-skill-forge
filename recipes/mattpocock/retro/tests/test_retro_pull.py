@@ -53,7 +53,7 @@ def test_command_key_names_the_script_or_program() -> None:
 
 def row(phase: str, call_id: str, seconds: float, is_error: bool = False, tool: str = "Bash") -> ToolRow:
     return ToolRow(
-        dataset="agent-traces-claude", segment="s1", agent_id="", call_id=call_id, tool=tool, phase=phase,
+        dataset="agent-traces.claude", segment="s1", agent_id="", call_id=call_id, tool=tool, phase=phase,
         wall=T0 + timedelta(seconds=seconds), is_error=is_error, elapsed_ms=None,
         input='{"command": "git push"}' if phase == "call" else "", result="Error: denied" if is_error else "ok",
     )
@@ -80,12 +80,12 @@ def test_error_streaks_find_repeated_failures_of_one_key() -> None:
 def evidence() -> Evidence:
     rows: list[ToolRow] = [row("call", "a", 0), row("result", "a", 2, is_error=True), row("call", "b", 5), row("result", "b", 6, is_error=True)]
     return Evidence(
-        since=datetime(2026, 11, 22), until=datetime(2026, 11, 23), coverage=["`agent-traces-claude`: 1 sessions"],
-        sessions=[Session("agent-traces-claude", "s1", "pablo-dl-server", "/home/pablo/repo", "a title")],
+        since=datetime(2026, 11, 22), until=datetime(2026, 11, 23), coverage=["`agent-traces.claude`: 1 sessions"],
+        sessions=[Session("agent-traces.claude", "s1", "pablo-dl-server", "/home/pablo/repo", "a title")],
         prompts=[
-            Prompt("agent-traces-claude", "s1", T0, "Progress report please", True, False),
-            Prompt("agent-traces-claude", "s1", T0 + timedelta(minutes=5), "too much text", True, True),
-            Prompt("agent-traces-claude", "s1", T0, "<paseo-system>agent note</paseo-system>", False, False),
+            Prompt("agent-traces.claude", "s1", T0, "Progress report please", True, False),
+            Prompt("agent-traces.claude", "s1", T0 + timedelta(minutes=5), "too much text", True, True),
+            Prompt("agent-traces.claude", "s1", T0, "<paseo-system>agent note</paseo-system>", False, False),
         ],
         calls=join_calls(rows),
     )
@@ -96,8 +96,8 @@ def test_render_lists_every_human_prompt_and_locates_each_lead() -> None:
     assert "- 2026-11-22 12:00:00 - Progress report please" in summary
     assert "- 2026-11-22 12:05:00 ! too much text" in summary
     assert "paseo-system" not in summary
-    assert "`agent-traces-claude` `s1`" in summary
-    assert "2x `Bash:git` gave up | 2026-11-22 12:00:00 `agent-traces-claude` `s1`" in summary
+    assert "`agent-traces.claude` `s1`" in summary
+    assert "2x `Bash:git` gave up | 2026-11-22 12:00:00 `agent-traces.claude` `s1`" in summary
     assert "call `a`" in summary
 
 

@@ -3,14 +3,14 @@ context:
   upstream_path: skills/engineering/retro
 package:
   name: agent-skill-${{ skill }}
-  version: "0.0.2"
+  version: "0.0.3"
 source:
   git: https://github.com/mattpocock/skills
   rev: a7d038f6bf7f01b516408e95e2fb56e0b338fa6f
   patches:
     - use-agent-traces.patch
 build:
-  number: 1
+  number: 0
   noarch: generic
   script:
     - mkdir -p $PREFIX/share/agent-skills/${{ skill }}

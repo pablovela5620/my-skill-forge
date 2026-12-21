@@ -65,7 +65,7 @@ launch settings, not a `profile` argument. If it defines features, copy them to
 Use the installed CLI when MCP tools are unavailable:
 
 ```bash
-paseo run --background --provider codex --model gpt-6.1-sol --thinking low --mode auto-review --cwd /absolute/repo "<task and acceptance criteria>" --json
+paseo run --no-wait --provider codex --model gpt-6.1-sol --thinking low --mode auto-review --cwd /absolute/repo "<task and acceptance criteria>" --json
 paseo wait <agent-id> --timeout 60 --json
 paseo inspect <agent-id> --json
 paseo logs <agent-id> --tail 40 --json
@@ -75,17 +75,30 @@ paseo send <agent-id> "<follow-up>"
 Choose `codex-work` for the work account. An agent-scoped `paseo run` runs in
 the caller's workspace and ignores `--cwd`, so a Codex worker can write only
 there and in `/tmp`. Give a worker that writes elsewhere its own workspace
-(`--new-workspace`), or name a `/tmp` output path. For another machine, use
-`paseo --host <target> ...` and a directory on that host; discover targets with
-the fleet skill. `paseo run --help` lists the workspace options; use them
-instead of a hand-built tmux launcher.
+(`--new-workspace`), or name a `/tmp` output path. `paseo run --help` lists
+the workspace options; use them instead of a hand-built tmux launcher.
+
+For another machine, prefer MCP `create_agent` with the host's `serverId`
+from `list_hosts`: it keeps the parent link and the notification. The CLI
+form drops both:
+`env -u PASEO_WORKSPACE_ID -u PASEO_AGENT_ID paseo --host <host>.ilish-ruler.ts.net:6767 run --no-wait --cwd <path on that host> ...`.
+Without the `env -u`, a call from inside a Paseo agent fails with
+`WORKSPACE_NOT_FOUND`. The fleet skill's "Working on another machine" has the
+address rules.
+
+The upstream `paseo` skill shows `paseo run --provider codex/... --mode
+full-access`. Fleet policy overrides that example: Codex runs in
+`auto-review`.
 
 ## Collect
 
-Record the daemon target, agent ID, provider, and workspace. In Paseo-hosted
-sessions, keep `notifyOnFinish` enabled and use the completion notification.
-Outside Paseo, wait in bounded calls, inspect status, and read the final
-activity with `get_agent_activity` or CLI logs. Idle alone does not prove the
+Record the daemon target, agent ID, provider, and workspace. Stay subscribed
+(`subscribe: true` on `create_agent`, the default for an attached agent; use
+`subscribe_agent` for an agent you did not launch), end your turn, and wait
+for the completion notification. Do not poll `paseo ls`, `paseo logs` or
+`get_agent_activity`. For a CLI `--host` launch, which has no notification,
+use one bounded `paseo --host <same> wait <agent-id> --timeout <n>`. Read the
+final activity with `get_agent_activity` or CLI logs. Idle alone does not prove the
 task succeeded: assess the result and acceptance criteria.
 
 Resume the recorded agent with `send_agent_prompt` or `paseo send` instead

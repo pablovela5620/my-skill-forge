@@ -26,25 +26,65 @@ configuration, also read the `tailscale` skill. This skill still owns machine
 discovery and installation rules; repository instructions own artifact
 publishing routes.
 
-## Reaching machines
+## Working on another machine
+
+Paseo first. Paseo is Pablo's main interface, and every agent (Claude, Codex,
+agy, opencode) runs in it. **Dispatch** work on another machine into Paseo on
+that host, where Pablo can see, stop and archive it. SSH is the exception.
+
+| Work | Route |
+|---|---|
+| Multi-step work that needs judgement | A Paseo agent on that host |
+| A long job: build, benchmark, big copy, `pixi install` | A Paseo terminal on that host |
+| A quick read-only probe (`df`, `ls`, `nvidia-smi`), a file copy, or a host without Paseo (NAS, robots, Pi, Jetson) | SSH |
+
+**Paseo agent on another host.** Call `list_hosts` and take the host's
+`serverId`. Call `create_workspace` and `create_agent` with that `serverId`,
+an explicit provider and model, and `subscribe: true` (the default for an
+attached agent). End your turn and wait for the completion notification.
+
+**Paseo terminal on another host.**
+`paseo --host <host>.ilish-ruler.ts.net:6767 terminal create --cwd <path>`,
+then `terminal send-keys` and `terminal capture` with the same `--host`.
+
+Two address forms, never mixed:
+
+- `serverId` (`srv_*`) goes only to MCP tools.
+- The CLI `--host` takes `<host>.ilish-ruler.ts.net:6767` or
+  `tcp://<host>.ilish-ruler.ts.net:6767`. A bare label or `srv_*` fails, and so
+  does a bare hostname: `pablo-dl-server:6767` resolves to 127.0.1.1.
+- Inside a Paseo agent, the CLI sends the caller's `PASEO_WORKSPACE_ID` to the
+  remote daemon, and `run` fails with `WORKSPACE_NOT_FOUND`. Clear it:
+  `env -u PASEO_WORKSPACE_ID -u PASEO_AGENT_ID paseo --host <host>.ilish-ruler.ts.net:6767 run --cwd <remote path> ...`.
+
+Limits:
+
+- One hop: an agent on host B cannot reach host C through B.
+- Only 11 of 47 Paseo MCP tools take `serverId` (agents, workspaces,
+  prompts, subscriptions). Terminals, `archive_*`, `cancel_agent`, permissions
+  and provider checks act on the local daemon only: use the CLI `--host` form
+  for those on another host.
+- CLI `--host ... run` drops the parent link, so no completion notification
+  arrives. Use MCP `create_agent` with `serverId` when it can reach the host.
+- Run `paseo --host` from where you are, not inside `ssh`. Start a long job on
+  a Paseo host in a Paseo terminal, not with `nohup` or `setsid` over SSH:
+  such jobs outlive their owner and nobody cleans them up.
+
+### SSH
 
 SSH rides the tailnet: any hostname from `tailscale status` is an SSH target
-(`~/.ssh/config` may hold shorter aliases). On some machines the tailnet is
-also the auth for Tailscale SSH. Tailscale itself is OS-layer, not
+(`~/.ssh/config` may hold shorter aliases). Tailscale itself is OS-layer, not
 pixi-managed.
 
-- Non-interactive commands: `ssh -o ConnectTimeout=5 -o BatchMode=yes <host> '…'`.
-  BatchMode fails fast instead of hanging on a password prompt.
+- Always `ssh -o BatchMode=yes -o ConnectTimeout=5 <host> '…'`: it fails fast
+  instead of hanging on a password prompt or a sleeping host.
 - Non-interactive SSH does not load the shell rc, so pixi tools are missing
   from PATH. Start every remote command chain with
   `export PATH="$HOME/.pixi/bin:$PATH"`.
 - `pkill -f <pattern>` over SSH can match your own SSH session's command line.
   Find the process with `pgrep -a`, then kill exact PIDs.
-
-Scripted transfers use SSH:
-
-- Single file, exact destination: `scp file <host>:path`.
-- Directory trees: `COPYFILE_DISABLE=1 tar czf - . | ssh <host> 'tar xzf - -C <dest>'`
+- One file: `scp file <host>:path`. A tree: `rsync`, or
+  `COPYFILE_DISABLE=1 tar czf - . | ssh <host> 'tar xzf - -C <dest>'`
   (COPYFILE_DISABLE strips macOS xattr noise).
 - Phone or iPad: Taildrop (share sheet / `tailscale file cp`) is for devices
   without SSH. It has no destination control: macOS receives to `~/Downloads`;
