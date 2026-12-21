@@ -28,7 +28,12 @@ identity rules in the prompt.
 
 ## Launch settings
 
-Use the fleet defaults: `gpt-6.1-sol`, low thinking, and `auto-review` mode.
+Every Codex worker runs in `auto-review` mode.
+
+- Review and other Codex work: the Astra profile from `list_profiles` (the
+  personal or work one), with its model and thinking.
+- Desktop computer use: `gpt-6.1-sol` at low thinking.
+
 Inherit the service tier (speed) from the selected Codex home, where fleet
 config sets it; a shared launch profile's speed setting does not replace it.
 If the selected tier is unsupported or omitted, report it rather than claiming
@@ -65,12 +70,15 @@ launch settings, not a `profile` argument. If it defines features, copy them to
 Use the installed CLI when MCP tools are unavailable:
 
 ```bash
-paseo run --no-wait --provider codex --model gpt-6.1-sol --thinking low --mode auto-review --cwd /absolute/repo "<task and acceptance criteria>" --json
+paseo run --no-wait --provider codex --model <model> --thinking <thinking> --mode auto-review --cwd /absolute/repo "<task and acceptance criteria>" --json
 paseo wait <agent-id> --timeout 60 --json
 paseo inspect <agent-id> --json
 paseo logs <agent-id> --tail 40 --json
 paseo send <agent-id> "<follow-up>"
 ```
+
+For Astra on the CLI, take the newest `*-astra` ID from
+`paseo provider models codex` and its default thinking.
 
 Choose `codex-work` for the work account. An agent-scoped `paseo run` runs in
 the caller's workspace and ignores `--cwd`, so a Codex worker can write only
@@ -100,9 +108,9 @@ the reviewer reports, the parent decides.
 
 ## Desktop tasks
 
-Use the same Sol/low defaults and the selected Codex home's speed for computer
-use. Name the target host and application in the prompt, and require fresh
-visual or application-state evidence. Run the worker on the host with the
-target desktop, and confirm that the host has a graphical session and the OS
-grants before it acts. Keep one active computer-use worker per desktop session;
+Use the computer-use settings above and the selected Codex home's speed.
+Name the target host and application in the prompt, and require fresh visual
+or application-state evidence. Run the worker on the host with the target
+desktop, and confirm that the host has a graphical session and the OS grants
+before it acts. Keep one active computer-use worker per desktop session;
 isolated desktops may run in parallel.

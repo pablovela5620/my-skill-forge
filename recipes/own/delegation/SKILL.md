@@ -23,7 +23,7 @@ advice):
 | Implementation, testing, migrations, research, or codebase sweeps | Opus |
 | Ambiguous architecture, user-facing judgment, or synthesis | Fable or Opus |
 | Native app or desktop computer use | Codex, GPT-6.1 Sol at low effort |
-| Independent review of Claude-authored work | Codex: a different runtime from the author |
+| Independent review of Claude-authored work | Codex, the Astra profile: a different runtime from the author |
 | Optimization, speed hill-climbing, or performance ideas | Neon (Gemini 4 Neon) as advisor; Opus implements and measures |
 
 Launch Opus with `model: opus` and Fable with `model: inherit`, at their
