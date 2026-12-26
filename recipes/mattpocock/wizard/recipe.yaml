@@ -3,10 +3,10 @@ context:
   upstream_path: skills/engineering/wizard
 package:
   name: agent-skill-${{ skill }}
-  version: "0.0.1"
+  version: "0.0.2"
 source:
   git: https://github.com/mattpocock/skills
-  rev: 49dd158d1076134a641b33efb035946536778336
+  rev: 349eb107553f051004ac8fb48323ba4e0e804193
 build:
   number: 0
   noarch: generic
