@@ -3,10 +3,10 @@ context:
   upstream_path: skills/paseo
 package:
   name: agent-skill-${{ skill }}
-  version: "0.0.3"
+  version: "0.0.4"
 source:
   git: https://github.com/getpaseo/paseo
-  rev: 5238bfb641ef0e3bdc37678a6cdd623caa23cd65
+  rev: f9b230cbd49300a9f818d1165baf641819dc8fcd
   patches:
     - codex-auto-review.patch
 build:
