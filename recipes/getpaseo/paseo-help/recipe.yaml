@@ -3,10 +3,10 @@ context:
   upstream_path: skills/paseo-help
 package:
   name: agent-skill-${{ skill }}
-  version: "0.0.2"
+  version: "0.0.3"
 source:
   git: https://github.com/getpaseo/paseo
-  rev: 9c7925de5818a01ac60ce2343b8bff81f40746f0
+  rev: e52de8fa18bb925fedc9831ae9aa7d58c62360ed
 build:
   number: 0
   noarch: generic
