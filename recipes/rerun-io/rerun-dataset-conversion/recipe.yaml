@@ -4,11 +4,11 @@ context:
 
 package:
   name: agent-skill-${{ skill }}
-  version: "0.0.4"
+  version: "0.0.5"
 
 source:
   git: https://github.com/rerun-io/rerun
-  rev: cbc4c16f4af28891557a228e0148ec82b38386c0
+  rev: 8a9a3a76d8a1985fa3d7f3bbe9fa80fbecb1df4f
   # Fleet patch: register RRDs from the NAS, because our `rerun server` catalogs lose uploads on restart.
   patches:
     - fleet.patch
